@@ -13,10 +13,11 @@ use crate::models::{
     STATUSES,
 };
 use crate::util::{clean_text, csv_cell, fmt_date, fmt_time, fmt_utc, is_duplicate, parse_date, parse_time, query_string, today, url_encode, validate_patient};
-use crate::views::{centre_opts, doctor_opts, opts, opts_with_blank, ApptForm, ApptRow, HistoryRow, ListPage, NewPage, ShowPage, Tab};
+use crate::views::{
+    centre_opts, doctor_opts, opts, opts_with_blank, per_page, ApptForm, ApptRow, HistoryRow, ListPage, NewPage, Pager, ShowPage, Tab,
+    PER_PAGE_CHOICES,
+};
 use crate::AppState;
-
-const PAGE_SIZE: i64 = 50;
 
 #[derive(Deserialize, Default)]
 #[serde(default)]
@@ -27,6 +28,7 @@ pub struct ListQuery {
     centre: String,
     q: String,
     page: String,
+    per: String,
 }
 
 struct Filters {
@@ -87,20 +89,19 @@ fn push_filters(qb: &mut QueryBuilder<'_, MySql>, f: &Filters, user: &CurrentUse
 
 pub async fn list(State(st): State<AppState>, user: CurrentUser, Query(lq): Query<ListQuery>) -> AppResult<Html<String>> {
     let f = lq.filters();
-    let page: i64 = lq.page.parse().unwrap_or(1).max(1);
+    let per = per_page(&lq.per);
 
     let mut qb = QueryBuilder::<MySql>::new("SELECT COUNT(*) FROM appointments a");
     push_filters(&mut qb, &f, &user);
     let total: i64 = qb.build_query_scalar().fetch_one(&st.pool).await?;
-    let pages = ((total + PAGE_SIZE - 1) / PAGE_SIZE).max(1);
-    let page = page.min(pages);
+    let page = Pager::clamp_page(total, lq.page.parse().unwrap_or(1), per);
 
     let mut qb = QueryBuilder::<MySql>::new(APPT_SELECT);
     push_filters(&mut qb, &f, &user);
     qb.push(" ORDER BY a.appointment_date, a.appointment_time LIMIT ")
-        .push_bind(PAGE_SIZE)
+        .push_bind(per)
         .push(" OFFSET ")
-        .push_bind((page - 1) * PAGE_SIZE);
+        .push_bind((page - 1) * per);
     let rows: Vec<Appointment> = qb.build_query_as().fetch_all(&st.pool).await?;
 
     // Count per status with every filter except status, for the tabs.
@@ -114,7 +115,7 @@ pub async fn list(State(st): State<AppState>, user: CurrentUser, Query(lq): Quer
     let rest = [("to", lq.to.as_str()), ("status", lq.status.as_str()), ("centre", lq.centre.as_str()), ("q", lq.q.as_str())];
     // `from` is always present (even empty) so "any date" survives paging and export.
     let base = format!("from={}&{}", url_encode(&from), query_string(&rest));
-    let with_page = |p: i64| format!("/admin/appointments?{base}&page={p}");
+    let with_page = |p: i64| format!("/admin/appointments?{base}&per={per}&page={p}");
     let with_status = |s: &str| {
         let rest = [("to", lq.to.as_str()), ("status", s), ("centre", lq.centre.as_str()), ("q", lq.q.as_str())];
         format!("/admin/appointments?from={}&{}", url_encode(&from), query_string(&rest))
@@ -155,17 +156,15 @@ pub async fn list(State(st): State<AppState>, user: CurrentUser, Query(lq): Quer
         to: lq.to.clone(),
         q: lq.q.clone(),
         centres: opts_with_blank("All centres", centres.iter().map(|c| (c.id, c.name.clone())), &lq.centre),
-        total,
-        first: if total == 0 { 0 } else { (page - 1) * PAGE_SIZE + 1 },
-        last: ((page - 1) * PAGE_SIZE + rows.len() as i64),
-        page,
-        pages,
+        pager: Pager::new(total, page, per, rows.len(), with_page),
+        per_opts: opts(
+            PER_PAGE_CHOICES.iter().map(|n| (format!("/admin/appointments?{base}&per={n}"), format!("{n} per page"))),
+            &format!("/admin/appointments?{base}&per={per}"),
+        ),
         upcoming_url: format!("/admin/appointments?from={today_s}&{keep_qs}"),
         today_url: format!("/admin/appointments?from={today_s}&to={today_s}&{keep_qs}"),
         all_url: format!("/admin/appointments?from=&{keep_qs}"),
         range,
-        prev_url: if page > 1 { with_page(page - 1) } else { String::new() },
-        next_url: if page < pages { with_page(page + 1) } else { String::new() },
         export_url: format!("/admin/appointments/export.csv?{base}"),
     })
 }

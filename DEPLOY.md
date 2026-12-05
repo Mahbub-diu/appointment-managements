@@ -7,7 +7,7 @@ patient ─► sarwerbiplob.com (cPanel)                    VPS (Ubuntu)
 staff   ─────────────────────────────────────────────►  /login, /admin
 ```
 
-- `server/`: Rust source. **Never copy it to the VPS.** Only the compiled binary goes there.
+- `appointment/`: the appointment system (Rust source). **Never copy it to the VPS.** Only the compiled binary goes there.
 - `deploy/`: systemd unit and Nginx config.
 - `sarowar/`: the public site. Only the booking `<script>` and `api-proxy.php` changed.
 
@@ -33,7 +33,7 @@ sudo useradd --system --no-create-home --shell /usr/sbin/nologin odc
 # Folders: binary readable/executable only by root and the odc group
 sudo install -d -o root -g odc -m 0750 /opt/odc-appointment /etc/odc-appointment
 
-# Config (copy server/.env.example, fill in the DB password)
+# Config (copy appointment/.env.example, fill in the DB password)
 sudo nano /etc/odc-appointment/env
 sudo chown root:odc /etc/odc-appointment/env && sudo chmod 0640 /etc/odc-appointment/env
 ```
@@ -136,7 +136,7 @@ Copy the backups off the VPS regularly (they contain patient data).
 ## Local development (Windows)
 
 ```bash
-cd server
+cd appointment
 cp .env.example .env      # set DATABASE_URL to a local MySQL, COOKIE_SECURE=false, TRUST_PROXY=false
 cargo run -- create-user --email admin@test.local --name Admin
 cargo run                 # http://127.0.0.1:8080/login

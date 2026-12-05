@@ -92,6 +92,8 @@ async fn serve(cfg: Config, pool: MySqlPool) -> anyhow::Result<()> {
         .route("/static/admin.js", get(js))
         .route("/login", get(auth::login_page).post(auth::login_submit))
         .route("/logout", post(auth::logout))
+        .route("/favicon.svg", get(favicon))
+        .route("/favicon.ico", get(favicon))
         .nest("/api/v1", api::router())
         .nest("/admin", admin::router())
         .layer(DefaultBodyLimit::max(64 * 1024))
@@ -143,6 +145,10 @@ async fn css(headers: HeaderMap) -> Response {
 
 async fn js(headers: HeaderMap) -> Response {
     asset(&headers, JS, "text/javascript; charset=utf-8")
+}
+
+async fn favicon(headers: HeaderMap) -> Response {
+    asset(&headers, include_str!("../static/favicon.svg"), "image/svg+xml")
 }
 
 async fn shutdown_signal() {

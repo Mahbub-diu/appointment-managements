@@ -1,3 +1,3 @@
 # Migrations are checksummed by the server; keep identical bytes on every OS.
-server/migrations/*.sql text eol=lf
+appointment/migrations/*.sql text eol=lf
 *.sh text eol=lf

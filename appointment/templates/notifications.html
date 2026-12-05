@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Inbox</p>
+    <h1>Notifications</h1>
+    <p class="lede">Every booking made on the website, newest first. Unread ones are highlighted.</p>
+  </div>
+  <div class="page-actions">
+    <button type="button" class="btn" data-desktop-alerts hidden><svg class="i"><use href="#i-bell"/></svg>Enable desktop alerts</button>
+    <form method="post" action="/admin/notifications/read">
+      <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+      <button type="submit" class="btn"><svg class="i"><use href="#i-check"/></svg>Mark all as read</button>
+    </form>
+  </div>
+</div>
+
+<section class="panel flush">
+  {% if rows.is_empty() %}
+    <div class="empty-state">
+      <span class="empty-icon"><svg class="i"><use href="#i-bell"/></svg></span>
+      <p><b>No website bookings yet</b></p>
+      <p class="muted">When a patient books on the website, it shows up here and the bell lights up.</p>
+    </div>
+  {% else %}
+  <div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Patient</th><th>Appointment</th><th class="hide-sm">Centre</th><th>Status</th><th class="hide-sm">Booked</th><th class="right"><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+    {% for n in rows %}
+      <tr{% if n.unread %} class="unread"{% endif %}>
+        <td><a class="person" href="/admin/appointments/{{ n.id }}"><span class="avatar">{{ n.initials }}</span><span><b>{{ n.name }}{% if n.unread %} <span class="pill new">New</span>{% endif %}</b><small class="mono">{{ n.mobile }}</small></span></a></td>
+        <td>{{ n.when }}</td>
+        <td class="hide-sm">{{ n.centre }}</td>
+        <td><span class="badge s-{{ n.status }}">{{ n.status_label }}</span></td>
+        <td class="muted hide-sm">{{ n.created }}</td>
+        <td class="right">
+          <a class="icon-btn" href="tel:{{ n.mobile }}" title="Call {{ n.mobile }}" aria-label="Call {{ n.name }}"><svg class="i"><use href="#i-phone"/></svg></a>
+          <a class="icon-btn" href="/admin/appointments/{{ n.id }}" title="Open" aria-label="Open {{ n.name }}"><svg class="i"><use href="#i-chevron-right"/></svg></a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  {% include "_pager.html" %}
+</section>
+{% endblock %}

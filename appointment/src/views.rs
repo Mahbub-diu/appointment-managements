@@ -23,6 +23,84 @@ pub struct Nav {
     pub active: &'static str,
     pub flash: String,
     pub flash_err: bool,
+    /// Unread website bookings for the bell ("" when none, "99+" when many).
+    pub unread_badge: String,
+}
+
+/// One link of a numbered pager. `gap` renders "…" instead of a link.
+pub struct PageLink {
+    pub label: String,
+    pub url: String,
+    pub active: bool,
+    pub gap: bool,
+}
+
+/// Numbered pager data shared by every paginated table.
+pub struct Pager {
+    pub total: i64,
+    pub first: i64,
+    pub last: i64,
+    pub page: i64,
+    pub pages: i64,
+    pub per: i64,
+    pub links: Vec<PageLink>,
+    pub prev_url: String,
+    pub next_url: String,
+}
+
+pub const PER_PAGE_CHOICES: [i64; 4] = [10, 25, 50, 100];
+
+pub fn per_page(raw: &str) -> i64 {
+    raw.parse().ok().filter(|n| PER_PAGE_CHOICES.contains(n)).unwrap_or(25)
+}
+
+impl Pager {
+    /// `url(page)` builds the link for a page; `shown` is how many rows this page holds.
+    pub fn new(total: i64, page: i64, per: i64, shown: usize, url: impl Fn(i64) -> String) -> Self {
+        let pages = ((total + per - 1) / per).max(1);
+        let page = page.clamp(1, pages);
+        let mut links = Vec::new();
+        let mut last_added = 0;
+        for p in 1..=pages {
+            let near = (p - page).abs() <= 1;
+            if p == 1 || p == pages || near {
+                if last_added != 0 && p - last_added > 1 {
+                    links.push(PageLink { label: "…".into(), url: String::new(), active: false, gap: true });
+                }
+                links.push(PageLink { label: p.to_string(), url: url(p), active: p == page, gap: false });
+                last_added = p;
+            }
+        }
+        Self {
+            total,
+            first: if total == 0 { 0 } else { (page - 1) * per + 1 },
+            last: (page - 1) * per + shown as i64,
+            page,
+            pages,
+            per,
+            prev_url: if page > 1 { url(page - 1) } else { String::new() },
+            next_url: if page < pages { url(page + 1) } else { String::new() },
+            links,
+        }
+    }
+
+    /// Clamps a requested page number for the SQL OFFSET before rows are fetched.
+    pub fn clamp_page(total: i64, page: i64, per: i64) -> i64 {
+        page.clamp(1, ((total + per - 1) / per).max(1))
+    }
+}
+
+pub struct NoteRow {
+    pub id: i64,
+    pub initials: String,
+    pub name: String,
+    pub mobile: String,
+    pub when: String,
+    pub centre: String,
+    pub created: String,
+    pub unread: bool,
+    pub status: String,
+    pub status_label: &'static str,
 }
 
 /// One `<option>` of a `<select>`.
@@ -269,18 +347,22 @@ pub struct ListPage {
     pub to: String,
     pub q: String,
     pub centres: Vec<Opt>,
-    pub total: i64,
-    pub first: i64,
-    pub last: i64,
-    pub page: i64,
-    pub pages: i64,
+    pub pager: Pager,
+    pub per_opts: Vec<Opt>,
     pub upcoming_url: String,
     pub today_url: String,
     pub all_url: String,
     pub range: &'static str,
-    pub prev_url: String,
-    pub next_url: String,
     pub export_url: String,
+}
+
+#[derive(Template)]
+#[template(path = "notifications.html")]
+pub struct NotificationsPage {
+    pub nav: Nav,
+    pub rows: Vec<NoteRow>,
+    pub pager: Pager,
+    pub per_opts: Vec<Opt>,
 }
 
 #[derive(Template)]

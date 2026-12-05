@@ -8,6 +8,7 @@ use axum::extract::{ConnectInfo, Form, FromRequestParts, Query, State};
 use axum::http::request::Parts;
 use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
+use chrono::NaiveDateTime;
 use serde::Deserialize;
 
 use crate::error::{AppError, AppResult};
@@ -31,6 +32,9 @@ pub struct CurrentUser {
     pub csrf: String,
     pub ip: String,
     pub token_hash: String,
+    /// Website bookings created after this (UTC) are unread for this user.
+    pub seen_at: NaiveDateTime,
+    pub unread: i64,
 }
 
 #[derive(Deserialize, Default)]
@@ -56,6 +60,7 @@ fn flash_text(key: &str) -> &'static str {
         "weak_password" => "New password must be at least 10 characters and both entries must match.",
         "email_taken" => "A user with that email already exists.",
         "code_taken" => "That code or slug is already used.",
+        "read" => "All notifications marked as read.",
         _ => "",
     }
 }
@@ -103,8 +108,23 @@ impl CurrentUser {
             active,
             flash: text.to_string(),
             flash_err: is_err,
+            unread_badge: match self.unread {
+                0 => String::new(),
+                n if n > 99 => "99+".into(),
+                n => n.to_string(),
+            },
         }
     }
+}
+
+/// Website bookings in the user's scope created after `since` (UTC).
+pub async fn count_new_bookings(pool: &sqlx::MySqlPool, user_doctor_scope: Option<i64>, since: NaiveDateTime) -> sqlx::Result<i64> {
+    let mut qb = sqlx::QueryBuilder::<sqlx::MySql>::new("SELECT COUNT(*) FROM appointments a WHERE a.source = 'web' AND a.created_at > ");
+    qb.push_bind(since);
+    if let Some(d) = user_doctor_scope {
+        qb.push(" AND a.doctor_id = ").push_bind(d);
+    }
+    qb.build_query_scalar().fetch_one(pool).await
 }
 
 #[derive(sqlx::FromRow)]
@@ -116,6 +136,7 @@ struct SessionRow {
     role: String,
     doctor_id: Option<i64>,
     is_active: bool,
+    seen_at: NaiveDateTime,
 }
 
 impl FromRequestParts<AppState> for CurrentUser {
@@ -126,7 +147,8 @@ impl FromRequestParts<AppState> for CurrentUser {
         let token = get_cookie(&parts.headers, SESSION_COOKIE).ok_or_else(to_login)?;
         let token_hash = sha256_hex(&token);
         let row: Option<SessionRow> = sqlx::query_as(
-            "SELECT s.user_id, s.csrf_token, u.name, u.email, u.role, u.doctor_id, u.is_active \
+            "SELECT s.user_id, s.csrf_token, u.name, u.email, u.role, u.doctor_id, u.is_active, \
+             COALESCE(u.notifications_seen_at, u.created_at) AS seen_at \
              FROM sessions s JOIN users u ON u.id = s.user_id \
              WHERE s.token_hash = ? AND s.expires_at > UTC_TIMESTAMP()",
         )
@@ -136,7 +158,13 @@ impl FromRequestParts<AppState> for CurrentUser {
         .map_err(|e| AppError::from(e).into_response())?;
         let row = row.filter(|r| r.is_active).ok_or_else(to_login)?;
         let peer = parts.extensions.get::<ConnectInfo<SocketAddr>>().map(|c| c.0);
+        let scope = (row.role == "doctor").then(|| row.doctor_id.unwrap_or(-1));
+        let unread = count_new_bookings(&st.pool, scope, row.seen_at)
+            .await
+            .map_err(|e| AppError::from(e).into_response())?;
         Ok(CurrentUser {
+            seen_at: row.seen_at,
+            unread,
             id: row.user_id,
             name: row.name,
             email: row.email,

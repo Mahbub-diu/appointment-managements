@@ -1,0 +1,19 @@
+<div class="table-foot">
+  <span class="muted">{% if pager.total > 0 %}Showing <b>{{ pager.first }}–{{ pager.last }}</b> of <b>{{ pager.total }}</b> · Page {{ pager.page }} of {{ pager.pages }}{% else %}No results{% endif %}</span>
+  <div class="pager-right">
+    <label class="per"><span class="sr-only">Rows per page</span>
+      <select data-nav-select aria-label="Rows per page">{% for o in per_opts %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <nav class="pager" aria-label="Pages">
+      {% if pager.prev_url.is_empty() %}<span class="pg disabled" aria-disabled="true"><svg class="i"><use href="#i-chevron-left"/></svg><span class="pg-text">Previous</span></span>
+      {% else %}<a class="pg" href="{{ pager.prev_url }}" rel="prev"><svg class="i"><use href="#i-chevron-left"/></svg><span class="pg-text">Previous</span></a>{% endif %}
+      {% for l in pager.links %}
+        {% if l.gap %}<span class="pg gap">…</span>
+        {% else if l.active %}<span class="pg num on" aria-current="page">{{ l.label }}</span>
+        {% else %}<a class="pg num" href="{{ l.url }}">{{ l.label }}</a>{% endif %}
+      {% endfor %}
+      {% if pager.next_url.is_empty() %}<span class="pg disabled" aria-disabled="true"><span class="pg-text">Next</span><svg class="i"><use href="#i-chevron-right"/></svg></span>
+      {% else %}<a class="pg" href="{{ pager.next_url }}" rel="next"><span class="pg-text">Next</span><svg class="i"><use href="#i-chevron-right"/></svg></a>{% endif %}
+    </nav>
+  </div>
+</div>

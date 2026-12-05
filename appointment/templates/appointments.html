@@ -21,6 +21,7 @@
 <section class="panel flush">
   <form class="toolbar" method="get" action="/admin/appointments">
     <input type="hidden" name="status" value="{{ status }}">
+    <input type="hidden" name="per" value="{{ pager.per }}">
     <div class="seg" role="group" aria-label="Date range">
       <a href="{{ upcoming_url }}"{% if range == "upcoming" %} class="on"{% endif %}>Upcoming</a>
       <a href="{{ today_url }}"{% if range == "today" %} class="on"{% endif %}>Today</a>
@@ -68,15 +69,6 @@
   </div>
   {% endif %}
 
-  <div class="table-foot">
-    <span class="muted">{% if total > 0 %}Showing {{ first }}–{{ last }} of {{ total }}{% else %}0 results{% endif %}</span>
-    {% if pages > 1 %}
-    <div class="pager">
-      {% if !prev_url.is_empty() %}<a class="btn sm" href="{{ prev_url }}"><svg class="i"><use href="#i-chevron-left"/></svg>Previous</a>{% endif %}
-      <span class="muted">Page {{ page }} of {{ pages }}</span>
-      {% if !next_url.is_empty() %}<a class="btn sm" href="{{ next_url }}">Next<svg class="i"><use href="#i-chevron-right"/></svg></a>{% endif %}
-    </div>
-    {% endif %}
-  </div>
+  {% include "_pager.html" %}
 </section>
 {% endblock %}

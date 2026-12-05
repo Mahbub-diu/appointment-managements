@@ -1,6 +1,7 @@
 //! Logged-in admin panel.
 
 mod appointments;
+mod notifications;
 mod settings;
 mod users;
 
@@ -29,6 +30,9 @@ pub fn router() -> Router<AppState> {
         .route("/appointments/{id}", get(appointments::show))
         .route("/appointments/{id}/status", post(appointments::set_status))
         .route("/appointments/{id}/edit", post(appointments::update))
+        .route("/notifications", get(notifications::page))
+        .route("/notifications.json", get(notifications::poll))
+        .route("/notifications/read", post(notifications::mark_read))
         .route("/settings", get(settings::page))
         .route("/settings/centres", post(settings::save_centre))
         .route("/settings/doctors", post(settings::save_doctor))
