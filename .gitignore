@@ -24,3 +24,6 @@ _old_php_backup/
 
 !appointment/migrations/*.sql
 *.sql.gz
+
+# Local archives
+*.zip
