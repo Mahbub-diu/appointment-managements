@@ -13,7 +13,7 @@ use serde::Deserialize;
 
 use crate::error::{AppError, AppResult};
 use crate::models::audit;
-use crate::util::{ct_eq, get_cookie, hash_password, random_token, request_ip, set_cookie, sha256_hex, verify_password};
+use crate::util::{ct_eq, get_cookie, hash_password, is_legacy_hash, random_token, request_ip, set_cookie, sha256_hex, verify_password};
 use crate::views::{LoginPage, Nav};
 use crate::AppState;
 
@@ -279,6 +279,13 @@ pub async fn login_submit(
         (true, Some(u)) => u,
         _ => return login_response(&st, StatusCode::UNAUTHORIZED, "Email or password is wrong.", &email),
     };
+    if is_legacy_hash(&user.password_hash) {
+        sqlx::query("UPDATE users SET password_hash = ? WHERE id = ?")
+            .bind(hash_password(&f.password)?)
+            .bind(user.id)
+            .execute(&st.pool)
+            .await?;
+    }
 
     let token = random_token(32);
     let user_agent: String = headers

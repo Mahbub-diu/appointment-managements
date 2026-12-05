@@ -294,9 +294,14 @@ pub async fn update(State(st): State<AppState>, user: CurrentUser, Path(id): Pat
         return Ok(Redirect::to(&format!("{back}?err=invalid")));
     };
     let res = sqlx::query(
-        "UPDATE appointments SET centre_id = ?, appointment_date = ?, appointment_time = ?, patient_name = ?, mobile = ?, \
+        // slot_seq first: MySQL applies SET assignments left to right. A moved booking always takes the
+        // slot's single regular place (an imported double booking keeps its extra place only if it stays put).
+        "UPDATE appointments SET slot_seq = IF(appointment_date = ? AND appointment_time = ?, slot_seq, 1), \
+         centre_id = ?, appointment_date = ?, appointment_time = ?, patient_name = ?, mobile = ?, \
          email = ?, dob = ?, gender = ?, notes = ? WHERE id = ?",
     )
+    .bind(c.date)
+    .bind(c.time)
     .bind(c.centre_id)
     .bind(c.date)
     .bind(c.time)

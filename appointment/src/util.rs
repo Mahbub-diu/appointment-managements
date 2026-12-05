@@ -32,9 +32,18 @@ pub fn hash_password(password: &str) -> anyhow::Result<String> {
 }
 
 pub fn verify_password(password: &str, hash: &str) -> bool {
+    // Hashes imported from the old PHP system are bcrypt ($2y$...); they are replaced
+    // with Argon2 at the next successful login (see `is_legacy_hash`).
+    if is_legacy_hash(hash) {
+        return bcrypt::verify(password, hash).unwrap_or(false);
+    }
     PasswordHash::new(hash)
         .map(|h| Argon2::default().verify_password(password.as_bytes(), &h).is_ok())
         .unwrap_or(false)
+}
+
+pub fn is_legacy_hash(hash: &str) -> bool {
+    hash.starts_with("$2y$") || hash.starts_with("$2b$") || hash.starts_with("$2a$")
 }
 
 /// Constant-time string comparison.
@@ -290,5 +299,10 @@ mod tests {
         let h = hash_password("correct horse").unwrap();
         assert!(verify_password("correct horse", &h));
         assert!(!verify_password("wrong", &h));
+        // bcrypt hash as written by PHP password_hash("secret", PASSWORD_BCRYPT)
+        let php = bcrypt::hash_with_result("secret", 4).unwrap().format_for_version(bcrypt::Version::TwoY);
+        assert!(is_legacy_hash(&php));
+        assert!(verify_password("secret", &php));
+        assert!(!verify_password("Secret", &php));
     }
 }

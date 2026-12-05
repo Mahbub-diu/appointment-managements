@@ -188,7 +188,11 @@ impl ApptRow {
             doctor: a.doctor_name.clone(),
             status: a.status.clone(),
             status_label: status_label(&a.status),
-            source: if a.source == "web" { "Website".into() } else { "Admin panel".into() },
+            source: match a.source.as_str() {
+                "web" => "Website".into(),
+                "import" => "Old system".into(),
+                _ => "Admin panel".into(),
+            },
             notes: a.notes.clone().unwrap_or_default(),
             created: fmt_utc(a.created_at),
         }

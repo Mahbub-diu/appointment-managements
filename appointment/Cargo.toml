@@ -7,6 +7,7 @@ publish = false
 [dependencies]
 anyhow = "1"
 argon2 = "0.5"
+bcrypt = { version = "0.15", default-features = false, features = ["std"] }
 askama = "0.14"
 axum = "0.8"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

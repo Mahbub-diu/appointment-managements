@@ -20,6 +20,9 @@ USAGE:
   odc-appointment create-api-key --name N [--doctor-id ID] [--origin https://site.com,https://www.site.com]
                                                Create an API client; --origin lets that website book
                                                directly from the browser (the key is printed once)
+  odc-appointment import-legacy --from mysql://user:pass@127.0.0.1/old_db [--dry-run]
+                                               Copy doctors, logins and appointments from the old PHP
+                                               system's database (safe to run again; skips what exists)
 
 Configuration is read from environment variables or a .env file (see .env.example).";
 

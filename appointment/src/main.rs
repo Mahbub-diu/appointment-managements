@@ -4,6 +4,7 @@ mod auth;
 mod cli;
 mod config;
 mod error;
+mod legacy;
 mod models;
 mod slots;
 mod util;
@@ -73,6 +74,7 @@ async fn main() -> anyhow::Result<()> {
         }
         "create-user" => cli::create_user(&pool, &args[1..]).await,
         "create-api-key" => cli::create_api_key(&pool, &args[1..]).await,
+        "import-legacy" => legacy::run(&pool, &args[1..]).await,
         other => {
             eprintln!("Unknown command: {other}\n\n{}", cli::USAGE);
             std::process::exit(2);

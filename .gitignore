@@ -19,3 +19,8 @@ dist/
 
 # Local copy of the old PHP appointment files (contains a plain-text password)
 _old_php_backup/
+
+# Database dumps (real patient data) — never commit
+*.sql
+!appointment/migrations/*.sql
+*.sql.gz

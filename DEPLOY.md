@@ -60,6 +60,37 @@ sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-a
 
 (This can also be done later in **Admin → Websites & API**.)
 
+### Import the old system's data
+
+Export the old database from cPanel phpMyAdmin (`myodccli_appointment` → Export → SQL), copy the
+file to the VPS, then:
+
+```bash
+sudo mysql -e "CREATE DATABASE odc_legacy; GRANT SELECT ON odc_legacy.* TO 'odc_app'@'127.0.0.1';"
+sudo mysql odc_legacy < /tmp/myodccli_appointment.sql
+# Preview first: prints what would be imported, saves nothing
+sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-appointment \
+     import-legacy --from "mysql://odc_app:CHANGE_ME_STRONG_PASSWORD@127.0.0.1/odc_legacy" --dry-run
+# Then for real
+sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-appointment \
+     import-legacy --from "mysql://odc_app:CHANGE_ME_STRONG_PASSWORD@127.0.0.1/odc_legacy"
+sudo shred -u /tmp/myodccli_appointment.sql
+```
+
+What it does:
+
+- Doctors, staff logins (`admins`) and appointments with their patients are copied. Old logins keep
+  their old passwords (upgraded to Argon2 at first login); everyone should change theirs under **Account**.
+- Old statuses: Pending → Pending, Approved → Confirmed, Cancelled → Cancelled. Booking refs are `ODC-L<old id>`.
+  Procedures and "status changed by" are kept in the appointment notes.
+- Rows without a real date (`0000-00-00`) are skipped and listed. Old double bookings are kept as they were;
+  new bookings still can't take a slot that is already booked.
+- Running it again only adds what is new, so on switch-over day you can export again, reload `odc_legacy`
+  and re-run to pick up bookings made in the old system in the meantime.
+
+When the new system is live: `sudo mysql -e "DROP DATABASE odc_legacy"`. The dump contains patient data;
+never put it in git or leave copies lying around.
+
 Service and web server:
 
 ```bash
