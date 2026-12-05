@@ -67,7 +67,7 @@ b { font-weight: 600; }
   display: flex; flex-direction: column; padding: 18px 14px; z-index: 40;
 }
 .main { flex: 1; margin-left: var(--side-w); min-width: 0; }
-.content { max-width: 1240px; margin: 0 auto; padding: 32px 36px 64px; }
+.content { padding: 32px 36px 64px; }
 
 .logo { display: flex; align-items: center; gap: 10px; color: #fff; padding: 4px 8px 22px; }
 .logo:hover { color: #fff; }
@@ -144,8 +144,6 @@ b { font-weight: 600; }
 /* ---------- panels ---------- */
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px; margin-bottom: 20px; box-shadow: var(--shadow); }
 .panel.flush { padding: 0; overflow: hidden; }
-.panel.narrow, .narrow-form { max-width: 760px; }
-.panel.narrow { max-width: 520px; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 .panel-head p { margin-top: 3px; font-size: 13px; }
 
