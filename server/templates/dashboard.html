@@ -1,62 +1,123 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<div class="head">
-  <h1>Dashboard</h1>
-  <p class="muted">{{ today_label }}</p>
-</div>
-
-<section class="stats">
-  <div class="stat"><span class="n">{{ today_total }}</span><span class="l">Today</span></div>
-  <div class="stat"><span class="n">{{ today_confirmed }}</span><span class="l">Confirmed today</span></div>
-  <div class="stat"><span class="n">{{ today_done }}</span><span class="l">Visited today</span></div>
-  <a class="stat warn" href="/admin/appointments?status=pending"><span class="n">{{ pending_upcoming }}</span><span class="l">Waiting for a call</span></a>
-  <div class="stat"><span class="n">{{ week_total }}</span><span class="l">Next 7 days</span></div>
-</section>
-
-<section class="card">
-  <div class="card-h"><h2>Today</h2><span class="muted">{{ today_pending }} still pending</span></div>
-  {% if today_rows.is_empty() %}
-    <p class="empty">No appointments today.</p>
-  {% else %}
-  <div class="table-wrap">
-  <table>
-    <thead><tr><th>Time</th><th>Patient</th><th>Mobile</th><th>Centre</th><th>Status</th><th></th></tr></thead>
-    <tbody>
-    {% for r in today_rows %}
-      <tr>
-        <td class="nowrap">{{ r.time }}</td>
-        <td>{{ r.patient_name }}</td>
-        <td class="mono"><a href="tel:{{ r.mobile }}">{{ r.mobile }}</a></td>
-        <td>{{ r.centre }}</td>
-        <td><span class="badge s-{{ r.status }}">{{ r.status_label }}</span></td>
-        <td><a href="/admin/appointments/{{ r.id }}">Open</a></td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ today_label }}</p>
+    <h1>{{ greeting }}</h1>
+  </div>
+  {% if nav.can_manage %}
+  <div class="page-actions">
+    <a class="btn primary" href="/admin/appointments/new"><svg class="i"><use href="#i-plus"/></svg>New booking</a>
   </div>
   {% endif %}
+</div>
+
+<section class="kpis" aria-label="Summary">
+  <a class="kpi kpi-warn" href="/admin/appointments?status=pending">
+    <span class="kpi-icon"><svg class="i"><use href="#i-phone"/></svg></span>
+    <span class="kpi-label">Waiting for a call</span>
+    <span class="kpi-value">{{ pending_upcoming }}</span>
+    <span class="kpi-sub">Upcoming bookings still pending</span>
+  </a>
+  <div class="kpi">
+    <span class="kpi-icon"><svg class="i"><use href="#i-calendar"/></svg></span>
+    <span class="kpi-label">Today</span>
+    <span class="kpi-value">{{ today_total }}</span>
+    <span class="kpi-sub">{{ today_pending }} pending · {{ today_confirmed }} confirmed</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-icon"><svg class="i"><use href="#i-check-circle"/></svg></span>
+    <span class="kpi-label">Visited today</span>
+    <span class="kpi-value">{{ today_done }}</span>
+    <span class="kpi-sub">Marked as visited</span>
+  </div>
+  <div class="kpi">
+    <span class="kpi-icon"><svg class="i"><use href="#i-trend"/></svg></span>
+    <span class="kpi-label">Next 7 days</span>
+    <span class="kpi-value">{{ week_total }}</span>
+    <span class="kpi-sub">Bookings, excluding cancelled</span>
+  </div>
 </section>
 
-<section class="card">
-  <div class="card-h"><h2>Waiting for confirmation</h2><a href="/admin/appointments?status=pending">See all</a></div>
+<div class="dash-grid">
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Today's schedule</h2><p class="muted">{{ today_rows.len() }} appointment{% if today_rows.len() != 1 %}s{% endif %}</p></div>
+      <a class="btn ghost sm" href="/admin/appointments">View all<svg class="i"><use href="#i-chevron-right"/></svg></a>
+    </div>
+    {% if today_rows.is_empty() %}
+      <div class="empty-state">
+        <span class="empty-icon"><svg class="i"><use href="#i-calendar"/></svg></span>
+        <p><b>No appointments today</b></p>
+        <p class="muted">Bookings for today will appear here in time order.</p>
+      </div>
+    {% else %}
+    <ol class="agenda">
+      {% for r in today_rows %}
+      <li>
+        <a href="/admin/appointments/{{ r.id }}" class="agenda-item">
+          <span class="agenda-time">{{ r.time }}</span>
+          <span class="avatar">{{ r.initials }}</span>
+          <span class="agenda-main"><b>{{ r.patient_name }}</b><small>{{ r.centre }} · {{ r.mobile }}</small></span>
+          <span class="badge s-{{ r.status }}">{{ r.status_label }}</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div><h2>Bookings, next 7 days</h2><p class="muted">Click a day to see its list</p></div>
+    </div>
+    <div class="week-chart" role="img" aria-label="Bookings per day for the next 7 days. Details in the table below.">
+      {% for b in week %}
+      <a class="wk{% if b.is_today %} today{% endif %}" href="{{ b.url }}" data-tip="{{ b.tip }}" aria-label="{{ b.tip }}">
+        <svg class="wk-svg" width="48" height="160" viewBox="0 0 48 160" aria-hidden="true">
+          {% if b.bar > 0 %}<rect class="wk-bar" x="12" y="{{ b.bar_y }}" width="24" height="{{ b.bar }}" rx="4"/>{% if b.bar > 4 %}<rect class="wk-bar" x="12" y="{{ b.bar_y + 4 }}" width="24" height="{{ b.bar - 4 }}"/>{% endif %}{% endif %}
+          {% if b.show_value %}<text class="wk-val" x="24" y="{{ b.bar_y - 7 }}" text-anchor="middle">{{ b.count }}</text>{% endif %}
+        </svg>
+        <span class="wk-day">{{ b.weekday }}</span>
+        <span class="wk-date">{{ b.day }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    <table class="sr-only">
+      <caption>Bookings per day, next 7 days</caption>
+      <thead><tr><th>Day</th><th>Bookings</th></tr></thead>
+      <tbody>{% for b in week %}<tr><td>{{ b.weekday }} {{ b.day }}</td><td>{{ b.count }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div><h2>Waiting for confirmation</h2><p class="muted">Call these patients to confirm their visit</p></div>
+    <a class="btn ghost sm" href="/admin/appointments?status=pending">See all {{ pending_upcoming }}<svg class="i"><use href="#i-chevron-right"/></svg></a>
+  </div>
   {% if pending_rows.is_empty() %}
-    <p class="empty">Nothing waiting. 🎉</p>
+    <div class="empty-state">
+      <span class="empty-icon ok"><svg class="i"><use href="#i-check"/></svg></span>
+      <p><b>All caught up</b></p>
+      <p class="muted">No booking is waiting for a call.</p>
+    </div>
   {% else %}
   <div class="table-wrap">
-  <table>
-    <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Mobile</th><th>Centre</th><th>Booked</th><th></th></tr></thead>
+  <table class="data">
+    <thead><tr><th>Patient</th><th>Appointment</th><th class="hide-sm">Centre</th><th class="hide-sm">Booked</th><th class="right">Actions</th></tr></thead>
     <tbody>
     {% for r in pending_rows %}
       <tr>
-        <td class="nowrap">{{ r.date }}</td>
-        <td class="nowrap">{{ r.time }}</td>
-        <td>{{ r.patient_name }}</td>
-        <td class="mono"><a href="tel:{{ r.mobile }}">{{ r.mobile }}</a></td>
-        <td>{{ r.centre }}</td>
-        <td class="muted nowrap">{{ r.created }}</td>
-        <td><a href="/admin/appointments/{{ r.id }}">Open</a></td>
+        <td><a class="person" href="/admin/appointments/{{ r.id }}"><span class="avatar">{{ r.initials }}</span><span><b>{{ r.patient_name }}</b><small class="mono">{{ r.mobile }}</small></span></a></td>
+        <td><b class="nowrap">{{ r.date_short }}</b><small class="block">{{ r.time }}</small></td>
+        <td class="hide-sm">{{ r.centre }}</td>
+        <td class="muted nowrap hide-sm">{{ r.created }}</td>
+        <td class="right nowrap">
+          <a class="btn sm" href="tel:{{ r.mobile }}"><svg class="i"><use href="#i-phone"/></svg>Call</a>
+          <a class="btn sm ghost" href="/admin/appointments/{{ r.id }}">Open</a>
+        </td>
       </tr>
     {% endfor %}
     </tbody>

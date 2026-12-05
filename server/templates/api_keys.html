@@ -1,38 +1,52 @@
 {% extends "base.html" %}
 {% block title %}API keys{% endblock %}
 {% block content %}
-<div class="head"><h1>API keys</h1></div>
-<p class="muted">The sarowar website's <span class="mono">api-proxy.php</span> uses one of these keys. Each key books for one doctor. Only a hash is stored, so a lost key cannot be shown again: create a new one and revoke the old one.</p>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>API keys</h1>
+    <p class="lede">The website's <span class="mono">api-proxy.php</span> uses a key to send bookings. Each key books for one doctor.</p>
+  </div>
+</div>
 
 {% if !new_key.is_empty() %}
-<div class="newkey" role="alert">
-  <p><b>New key, copy it now.</b> It will not be shown again.</p>
-  <input class="mono" value="{{ new_key }}" readonly data-select-on-focus>
-</div>
+<section class="newkey" role="alert">
+  <div class="newkey-head"><svg class="i"><use href="#i-key"/></svg><b>Copy your new key now</b></div>
+  <p>Only a fingerprint is stored, so this key cannot be shown again. Put it in <span class="mono">odc-api-config.php</span> on the website.</p>
+  <div class="copy-row">
+    <input class="mono" id="newkey" value="{{ new_key }}" readonly data-select-on-focus aria-label="New API key">
+    <button type="button" class="btn primary" data-copy="newkey">Copy</button>
+  </div>
+</section>
 {% endif %}
 
-<section class="card">
+<section class="panel flush">
   {% if keys.is_empty() %}
-    <p class="empty">No API keys yet.</p>
+    <div class="empty-state">
+      <span class="empty-icon"><svg class="i"><use href="#i-key"/></svg></span>
+      <p><b>No API keys yet</b></p>
+      <p class="muted">Create one below and add it to the website.</p>
+    </div>
   {% else %}
   <div class="table-wrap">
-  <table>
-    <thead><tr><th>Name</th><th>Key starts with</th><th>Doctor</th><th>Last used</th><th>Created</th><th></th></tr></thead>
+  <table class="data">
+    <thead><tr><th>Name</th><th>Key</th><th>Doctor</th><th>Last used</th><th>Created</th><th class="right">Status</th></tr></thead>
     <tbody>
     {% for k in keys %}
       <tr{% if !k.is_active %} class="off"{% endif %}>
-        <td>{{ k.name }}</td>
+        <td><b>{{ k.name }}</b></td>
         <td class="mono">{{ k.prefix }}…</td>
         <td>{{ k.doctor }}</td>
         <td class="muted nowrap">{{ k.last_used }}</td>
         <td class="muted nowrap">{{ k.created }}</td>
-        <td>
+        <td class="right">
           {% if k.is_active %}
-          <form method="post" action="/admin/api-keys/{{ k.id }}/revoke" data-confirm="Revoke this key? The website using it will stop booking.">
+          <form method="post" action="/admin/api-keys/{{ k.id }}/revoke" data-confirm="Revoke this key? The website using it will stop taking bookings.">
             <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-            <button type="submit" class="linkbtn danger">Revoke</button>
+            <span class="state on">Active</span>
+            <button type="submit" class="link danger">Revoke</button>
           </form>
-          {% else %}<span class="muted">Revoked</span>{% endif %}
+          {% else %}<span class="state">Revoked</span>{% endif %}
         </td>
       </tr>
     {% endfor %}
@@ -42,13 +56,15 @@
   {% endif %}
 </section>
 
-<section class="card">
-  <div class="card-h"><h2>Create key</h2></div>
-  <form method="post" action="/admin/api-keys" class="form-grid">
+<section class="panel narrow-form">
+  <div class="panel-head"><h2>Create a key</h2></div>
+  <form method="post" action="/admin/api-keys" class="form">
     <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-    <label>Name <input name="name" placeholder="sarwerbiplob.com" required></label>
-    <label>Doctor <select name="doctor_id">{% for o in doctors %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
-    <div class="full"><button type="submit" class="btn primary">Create key</button></div>
+    <div class="form-grid">
+      <label>Name <input name="name" placeholder="sarwerbiplob.com" required></label>
+      <label>Doctor <select name="doctor_id">{% for o in doctors %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn primary"><svg class="i"><use href="#i-key"/></svg>Create key</button></div>
   </form>
 </section>
 {% endblock %}

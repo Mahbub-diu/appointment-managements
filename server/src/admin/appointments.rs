@@ -13,7 +13,7 @@ use crate::models::{
     STATUSES,
 };
 use crate::util::{clean_text, csv_cell, fmt_date, fmt_time, fmt_utc, is_duplicate, parse_date, parse_time, query_string, today, url_encode, validate_patient};
-use crate::views::{centre_opts, doctor_opts, opts, opts_with_blank, ApptForm, ApptRow, HistoryRow, ListPage, NewPage, ShowPage};
+use crate::views::{centre_opts, doctor_opts, opts, opts_with_blank, ApptForm, ApptRow, HistoryRow, ListPage, NewPage, ShowPage, Tab};
 use crate::AppState;
 
 const PAGE_SIZE: i64 = 50;
@@ -103,24 +103,67 @@ pub async fn list(State(st): State<AppState>, user: CurrentUser, Query(lq): Quer
         .push_bind((page - 1) * PAGE_SIZE);
     let rows: Vec<Appointment> = qb.build_query_as().fetch_all(&st.pool).await?;
 
+    // Count per status with every filter except status, for the tabs.
+    let no_status = Filters { status: None, ..lq.filters() };
+    let mut qb = QueryBuilder::<MySql>::new("SELECT a.status, COUNT(*) FROM appointments a");
+    push_filters(&mut qb, &no_status, &user);
+    qb.push(" GROUP BY a.status");
+    let by_status: Vec<(String, i64)> = qb.build_query_as().fetch_all(&st.pool).await?;
+
     let from = lq.from_str();
     let rest = [("to", lq.to.as_str()), ("status", lq.status.as_str()), ("centre", lq.centre.as_str()), ("q", lq.q.as_str())];
     // `from` is always present (even empty) so "any date" survives paging and export.
     let base = format!("from={}&{}", url_encode(&from), query_string(&rest));
     let with_page = |p: i64| format!("/admin/appointments?{base}&page={p}");
+    let with_status = |s: &str| {
+        let rest = [("to", lq.to.as_str()), ("status", s), ("centre", lq.centre.as_str()), ("q", lq.q.as_str())];
+        format!("/admin/appointments?from={}&{}", url_encode(&from), query_string(&rest))
+    };
+    let mut tabs = vec![Tab {
+        label: "All",
+        url: with_status(""),
+        count: by_status.iter().map(|(_, n)| *n).sum(),
+        active: !is_status(&lq.status),
+    }];
+    tabs.extend(STATUSES.iter().map(|(k, label)| Tab {
+        label,
+        url: with_status(k),
+        count: by_status.iter().filter(|(s, _)| s == k).map(|(_, n)| *n).sum(),
+        active: lq.status == *k,
+    }));
+
+    let today_s = today().format("%Y-%m-%d").to_string();
+    let keep = [("status", lq.status.as_str()), ("centre", lq.centre.as_str()), ("q", lq.q.as_str())];
+    let keep_qs = query_string(&keep);
+    let range = if from.is_empty() && lq.to.is_empty() {
+        "all"
+    } else if from == today_s && lq.to == today_s {
+        "today"
+    } else if from == today_s && lq.to.is_empty() {
+        "upcoming"
+    } else {
+        "custom"
+    };
     let centres = models::centres(&st.pool, false).await?;
 
     render(&ListPage {
         nav: user.nav("appointments", &FlashQuery::default()),
         rows: rows.iter().map(ApptRow::from).collect(),
+        tabs,
+        status: lq.status.clone(),
         from: from.clone(),
         to: lq.to.clone(),
         q: lq.q.clone(),
-        statuses: opts_with_blank("All statuses", STATUSES, &lq.status),
         centres: opts_with_blank("All centres", centres.iter().map(|c| (c.id, c.name.clone())), &lq.centre),
         total,
+        first: if total == 0 { 0 } else { (page - 1) * PAGE_SIZE + 1 },
+        last: ((page - 1) * PAGE_SIZE + rows.len() as i64),
         page,
         pages,
+        upcoming_url: format!("/admin/appointments?from={today_s}&{keep_qs}"),
+        today_url: format!("/admin/appointments?from={today_s}&to={today_s}&{keep_qs}"),
+        all_url: format!("/admin/appointments?from=&{keep_qs}"),
+        range,
         prev_url: if page > 1 { with_page(page - 1) } else { String::new() },
         next_url: if page < pages { with_page(page + 1) } else { String::new() },
         export_url: format!("/admin/appointments/export.csv?{base}"),

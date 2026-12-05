@@ -4,38 +4,60 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>{% block title %}ODC Appointments{% endblock %} · ODC</title>
+<title>{% block title %}ODC Appointments{% endblock %} · ODC Appointments</title>
 <link rel="stylesheet" href="/static/admin.css">
 <script src="/static/admin.js" defer></script>
 </head>
-<body>
-<header class="top">
-  <a class="brand" href="/admin"><span class="mark">ODC</span> Appointments</a>
-  <button class="menu-btn" type="button" aria-controls="mainnav" aria-expanded="false">Menu</button>
-  <nav id="mainnav">
-    <a href="/admin"{% if nav.active == "dashboard" %} class="on"{% endif %}>Dashboard</a>
-    <a href="/admin/appointments"{% if nav.active == "appointments" %} class="on"{% endif %}>Appointments</a>
-    {% if nav.can_manage %}<a href="/admin/appointments/new"{% if nav.active == "new" %} class="on"{% endif %}>New booking</a>{% endif %}
-    {% if nav.is_admin %}
-    <a href="/admin/settings"{% if nav.active == "settings" %} class="on"{% endif %}>Settings</a>
-    <a href="/admin/users"{% if nav.active == "users" %} class="on"{% endif %}>Users</a>
-    <a href="/admin/api-keys"{% if nav.active == "api" %} class="on"{% endif %}>API keys</a>
+<body class="app">
+{% include "icons.html" %}
+<aside class="sidebar" id="sidebar">
+  <a class="logo" href="/admin">
+    <span class="logo-mark">ODC</span>
+    <span class="logo-text"><b>ODC Dental</b><small>Appointments</small></span>
+  </a>
+
+  <nav class="side-nav" aria-label="Main">
+    <p class="side-label">Clinic</p>
+    <a href="/admin"{% if nav.active == "dashboard" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-grid"/></svg>Dashboard</a>
+    <a href="/admin/appointments"{% if nav.active == "appointments" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-calendar"/></svg>Appointments</a>
+    {% if nav.can_manage %}
+    <a href="/admin/appointments/new"{% if nav.active == "new" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-plus"/></svg>New booking</a>
     {% endif %}
-    <span class="me">
-      <a href="/admin/account"{% if nav.active == "account" %} class="on"{% endif %}>{{ nav.name }}</a>
-      <span class="role">{{ nav.role }}</span>
-      <form method="post" action="/logout" class="inline">
-        <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-        <button type="submit" class="linkbtn">Log out</button>
-      </form>
-    </span>
+    {% if nav.is_admin %}
+    <p class="side-label">Administration</p>
+    <a href="/admin/settings"{% if nav.active == "settings" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-sliders"/></svg>Schedules &amp; centres</a>
+    <a href="/admin/users"{% if nav.active == "users" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-users"/></svg>Users</a>
+    <a href="/admin/api-keys"{% if nav.active == "api" %} class="on" aria-current="page"{% endif %}><svg class="i"><use href="#i-key"/></svg>API keys</a>
+    {% endif %}
   </nav>
-</header>
-<main>
-{% if !nav.flash.is_empty() %}
-  <div class="flash{% if nav.flash_err %} err{% endif %}" role="status">{{ nav.flash }}</div>
-{% endif %}
-{% block content %}{% endblock %}
-</main>
+
+  <div class="side-user">
+    <a class="side-me{% if nav.active == "account" %} on{% endif %}" href="/admin/account" title="My account">
+      <span class="avatar sm">{{ nav.initials }}</span>
+      <span class="who"><b>{{ nav.name }}</b><small>{{ nav.role }}</small></span>
+    </a>
+    <form method="post" action="/logout">
+      <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+      <button type="submit" class="icon-btn" title="Log out" aria-label="Log out"><svg class="i"><use href="#i-logout"/></svg></button>
+    </form>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="mobile-bar">
+    <button type="button" class="icon-btn menu-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <a class="logo" href="/admin"><span class="logo-mark">ODC</span><span class="logo-text"><b>Appointments</b></span></a>
+  </header>
+  <main class="content">
+    {% if !nav.flash.is_empty() %}
+    <div class="toast{% if nav.flash_err %} err{% endif %}" role="status">
+      <svg class="i">{% if nav.flash_err %}<use href="#i-alert"/>{% else %}<use href="#i-check-circle"/>{% endif %}</svg>
+      <span>{{ nav.flash }}</span>
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<div class="scrim" hidden></div>
 </body>
 </html>

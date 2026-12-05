@@ -1,16 +1,28 @@
 {% extends "base.html" %}
 {% block title %}My account{% endblock %}
 {% block content %}
-<div class="head"><h1>My account</h1></div>
-<section class="card narrow">
-  <div class="card-h"><h2>Change password</h2><span class="muted">{{ email }}</span></div>
-  <form method="post" action="/admin/account" class="stack">
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Account</p>
+    <h1>My account</h1>
+  </div>
+</div>
+
+<section class="panel narrow">
+  <div class="profile">
+    <span class="avatar lg">{{ nav.initials }}</span>
+    <div><b>{{ nav.name }}</b><small>{{ email }}</small><span class="badge r-{{ nav.role }}">{{ nav.role }}</span></div>
+  </div>
+</section>
+
+<section class="panel narrow">
+  <div class="panel-head"><div><h2>Change password</h2><p class="muted">Other devices will be logged out.</p></div></div>
+  <form method="post" action="/admin/account" class="form stack">
     <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
     <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
-    <label>New password (min 10 characters) <input type="password" name="new_password" minlength="10" autocomplete="new-password" required></label>
+    <label>New password <span class="opt">at least 10 characters</span><input type="password" name="new_password" minlength="10" autocomplete="new-password" required></label>
     <label>Repeat new password <input type="password" name="confirm" minlength="10" autocomplete="new-password" required></label>
-    <button type="submit" class="btn primary">Change password</button>
-    <p class="muted">Other devices will be logged out.</p>
+    <div class="form-actions"><button type="submit" class="btn primary">Update password</button></div>
   </form>
 </section>
 {% endblock %}

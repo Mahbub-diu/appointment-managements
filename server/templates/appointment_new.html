@@ -1,32 +1,54 @@
 {% extends "base.html" %}
 {% block title %}New booking{% endblock %}
 {% block content %}
-<div class="head"><h1>New booking</h1></div>
-<p class="muted">For phone or walk-in patients. Staff bookings can use any time; the same doctor still cannot be booked twice in one slot.</p>
-{% if !error.is_empty() %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
-<section class="card">
-  <form method="post" action="/admin/appointments/new" class="form-grid">
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Clinic</p>
+    <h1>New booking</h1>
+    <p class="lede">For phone or walk-in patients. Any time is allowed here, but a doctor can never be double-booked.</p>
+  </div>
+</div>
+
+{% if !error.is_empty() %}
+<div class="toast err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>
+{% endif %}
+
+<section class="panel narrow-form">
+  <form method="post" action="/admin/appointments/new" class="form">
     <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-    <label>Doctor
-      <select name="doctor_id" required>{% for o in doctors %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-    </label>
-    <label>Centre
-      <select name="centre_id" required>{% for o in centres %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-    </label>
-    <label>Date <input type="date" name="date" value="{{ form.date }}" required></label>
-    <label>Time <input type="time" name="time" value="{{ form.time }}" step="300" required></label>
-    <label>Patient name <input type="text" name="name" value="{{ form.name }}" maxlength="100" required></label>
-    <label>Mobile <input type="tel" name="mobile" value="{{ form.mobile }}" placeholder="01XXXXXXXXX" required></label>
-    <label>Email <input type="email" name="email" value="{{ form.email }}"></label>
-    <label>Date of birth <input type="date" name="dob" value="{{ form.dob }}"></label>
-    <label>Gender
-      <select name="gender" required>{% for o in genders %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-    </label>
-    <label>Status
-      <select name="status">{% for o in statuses %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
-    </label>
-    <label class="full">Notes (internal) <textarea name="notes" rows="3" maxlength="2000">{{ form.notes }}</textarea></label>
-    <div class="full"><button type="submit" class="btn primary">Create booking</button></div>
+    <fieldset>
+      <legend><span class="step">1</span>Appointment</legend>
+      <div class="form-grid">
+        <label>Doctor
+          <select name="doctor_id" required>{% for o in doctors %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+        </label>
+        <label>Centre
+          <select name="centre_id" required>{% for o in centres %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+        </label>
+        <label>Date <input type="date" name="date" value="{{ form.date }}" required></label>
+        <label>Time <input type="time" name="time" value="{{ form.time }}" step="300" required></label>
+        <label>Status
+          <select name="status">{% for o in statuses %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend><span class="step">2</span>Patient</legend>
+      <div class="form-grid">
+        <label>Full name <input type="text" name="name" value="{{ form.name }}" maxlength="100" required></label>
+        <label>Mobile <input type="tel" name="mobile" value="{{ form.mobile }}" placeholder="01XXXXXXXXX" required></label>
+        <label>Email <span class="opt">optional</span><input type="email" name="email" value="{{ form.email }}"></label>
+        <label>Date of birth <span class="opt">optional</span><input type="date" name="dob" value="{{ form.dob }}"></label>
+        <label>Gender
+          <select name="gender" required>{% for o in genders %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+        </label>
+        <label class="span-all">Internal notes <span class="opt">not shown to the patient</span><textarea name="notes" rows="3" maxlength="2000">{{ form.notes }}</textarea></label>
+      </div>
+    </fieldset>
+    <div class="form-actions">
+      <a class="btn ghost" href="/admin/appointments">Cancel</a>
+      <button type="submit" class="btn primary"><svg class="i"><use href="#i-check"/></svg>Create booking</button>
+    </div>
   </form>
 </section>
 {% endblock %}

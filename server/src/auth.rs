@@ -94,6 +94,7 @@ impl CurrentUser {
             (flash_text(&flash.msg), false)
         };
         Nav {
+            initials: crate::views::initials(&self.name),
             name: self.name.clone(),
             role: self.role.clone(),
             csrf: self.csrf.clone(),

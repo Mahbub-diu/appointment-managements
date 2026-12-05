@@ -7,23 +7,40 @@
 <title>Log in · ODC Appointments</title>
 <link rel="stylesheet" href="/static/admin.css">
 </head>
-<body class="login-body">
-<main class="login">
-  <div class="login-card">
-    <p class="brand"><span class="mark">ODC</span> Appointments</p>
-    <h1>Log in</h1>
-    {% if !error.is_empty() %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
-    <form method="post" action="/login">
-      <input type="hidden" name="_csrf" value="{{ csrf }}">
-      <label>Email
-        <input type="email" name="email" value="{{ email }}" required autocomplete="username" autofocus>
-      </label>
-      <label>Password
-        <input type="password" name="password" required autocomplete="current-password">
-      </label>
-      <button type="submit" class="btn primary wide">Log in</button>
-    </form>
-  </div>
-</main>
+<body class="auth">
+{% include "icons.html" %}
+<div class="auth-split">
+  <aside class="auth-brand">
+    <div class="logo"><span class="logo-mark">ODC</span><span class="logo-text"><b>ODC Dental</b><small>Appointments</small></span></div>
+    <div class="auth-pitch">
+      <h2>Every booking, in one place.</h2>
+      <ul>
+        <li><svg class="i"><use href="#i-globe"/></svg>Website bookings arrive here instantly</li>
+        <li><svg class="i"><use href="#i-phone"/></svg>Call, confirm and reschedule in a click</li>
+        <li><svg class="i"><use href="#i-shield"/></svg>Private: staff access only</li>
+      </ul>
+    </div>
+    <p class="auth-foot">ODC Dental Center · Dhaka &amp; Chattogram</p>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-card">
+      <h1>Welcome back</h1>
+      <p class="muted">Log in to manage appointments.</p>
+      {% if !error.is_empty() %}<div class="toast err" role="alert"><svg class="i"><use href="#i-alert"/></svg><span>{{ error }}</span></div>{% endif %}
+      <form method="post" action="/login" class="form stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <label>Email
+          <input type="email" name="email" value="{{ email }}" required autocomplete="username" autofocus placeholder="you@myodcclinic.com">
+        </label>
+        <label>Password
+          <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="btn primary block">Log in</button>
+      </form>
+      <p class="auth-help muted">Forgot your password? Ask an admin to reset it.</p>
+    </div>
+  </main>
+</div>
 </body>
 </html>

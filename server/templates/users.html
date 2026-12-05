@@ -1,34 +1,44 @@
 {% extends "base.html" %}
 {% block title %}Users{% endblock %}
 {% block content %}
-<div class="head"><h1>Users</h1></div>
-<p class="muted"><b>Admin</b>: everything. <b>Staff</b>: all appointments, no settings. <b>Doctor</b>: only their own appointments, can change status.</p>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Users</h1>
+    <p class="lede">Who can log in, and what they can do.</p>
+  </div>
+</div>
 
-<section class="card">
+<div class="roles">
+  <div class="role-card"><span class="badge r-admin">Admin</span><p>Everything, including settings, users and API keys.</p></div>
+  <div class="role-card"><span class="badge r-staff">Staff</span><p>All appointments: book, edit, confirm. No settings.</p></div>
+  <div class="role-card"><span class="badge r-doctor">Doctor</span><p>Only their own appointments. Can change status.</p></div>
+</div>
+
+<section class="panel flush">
   <div class="table-wrap">
-  <table>
-    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Doctor</th><th>Last login</th><th>Status</th><th>Reset password</th></tr></thead>
+  <table class="data">
+    <thead><tr><th>User</th><th>Role</th><th>Last login</th><th>Status</th><th>Reset password</th></tr></thead>
     <tbody>
     {% for u in users %}
       <tr{% if !u.is_active %} class="off"{% endif %}>
-        <td>{{ u.name }}{% if u.is_self %} <span class="muted">(you)</span>{% endif %}</td>
-        <td>{{ u.email }}</td>
-        <td>{{ u.role }}</td>
-        <td>{{ u.doctor }}</td>
+        <td><span class="person"><span class="avatar">{{ u.initials }}</span><span><b>{{ u.name }}{% if u.is_self %} <span class="pill">You</span>{% endif %}</b><small>{{ u.email }}</small></span></span></td>
+        <td><span class="badge r-{{ u.role }}">{{ u.role }}</span>{% if !u.doctor.is_empty() %}<small class="block muted">{{ u.doctor }}</small>{% endif %}</td>
         <td class="muted nowrap">{{ u.last_login }}</td>
         <td>
-          {% if u.is_self %}Active{% else %}
+          {% if u.is_self %}<span class="state on">Active</span>{% else %}
           <form method="post" action="/admin/users/{{ u.id }}/toggle"{% if u.is_active %} data-confirm="Disable {{ u.name }}? They will be logged out."{% endif %}>
             <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-            <button type="submit" class="linkbtn">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button>
+            <span class="state{% if u.is_active %} on{% endif %}">{% if u.is_active %}Active{% else %}Disabled{% endif %}</span>
+            <button type="submit" class="link">{% if u.is_active %}Disable{% else %}Enable{% endif %}</button>
           </form>
           {% endif %}
         </td>
         <td>
-          <form method="post" action="/admin/users/{{ u.id }}/password" class="inline-form">
+          <form method="post" action="/admin/users/{{ u.id }}/password" class="inline-pw">
             <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-            <input type="password" name="password" placeholder="New password" minlength="10" autocomplete="new-password" required>
-            <button type="submit" class="btn small">Set</button>
+            <input type="password" name="password" placeholder="New password" minlength="10" autocomplete="new-password" required aria-label="New password for {{ u.name }}">
+            <button type="submit" class="btn sm">Set</button>
           </form>
         </td>
       </tr>
@@ -38,16 +48,18 @@
   </div>
 </section>
 
-<section class="card">
-  <div class="card-h"><h2>Add user</h2></div>
-  <form method="post" action="/admin/users" class="form-grid">
+<section class="panel narrow-form">
+  <div class="panel-head"><h2>Add user</h2></div>
+  <form method="post" action="/admin/users" class="form">
     <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
-    <label>Name <input name="name" required></label>
-    <label>Email <input type="email" name="email" required autocomplete="off"></label>
-    <label>Role <select name="role">{% for o in roles %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
-    <label>Doctor (for doctor logins) <select name="doctor_id">{% for o in doctors %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
-    <label>Password (min 10 characters) <input type="password" name="password" minlength="10" autocomplete="new-password" required></label>
-    <div class="full"><button type="submit" class="btn primary">Create user</button></div>
+    <div class="form-grid">
+      <label>Full name <input name="name" required></label>
+      <label>Email <input type="email" name="email" required autocomplete="off"></label>
+      <label>Role <select name="role">{% for o in roles %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select></label>
+      <label>Linked doctor <span class="opt">for doctor logins</span><select name="doctor_id">{% for o in doctors %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+      <label class="span-all">Password <span class="opt">at least 10 characters</span><input type="password" name="password" minlength="10" autocomplete="new-password" required></label>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn primary"><svg class="i"><use href="#i-plus"/></svg>Create user</button></div>
   </form>
 </section>
 {% endblock %}

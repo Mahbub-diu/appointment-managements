@@ -33,6 +33,7 @@ pub async fn page(State(st): State<AppState>, user: CurrentUser, flash: Flash) -
             .into_iter()
             .map(|(id, name, email, role, doctor, is_active, last)| UserRow {
                 is_self: id == user.id,
+                initials: crate::views::initials(&name),
                 id,
                 name,
                 email,

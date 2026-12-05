@@ -6,9 +6,16 @@ use serde::Deserialize;
 use crate::models::{status_label, Appointment, Centre, Doctor};
 use crate::util::{fmt_date, fmt_time, fmt_utc, hhmm};
 
-/// Top bar data shared by every logged-in page.
+/// Up to two initials for an avatar ("Rahim Uddin" -> "RU").
+pub fn initials(name: &str) -> String {
+    let s: String = name.split_whitespace().take(2).filter_map(|w| w.chars().next()).collect();
+    if s.is_empty() { "?".into() } else { s.to_uppercase() }
+}
+
+/// Sidebar data shared by every logged-in page.
 pub struct Nav {
     pub name: String,
+    pub initials: String,
     pub role: String,
     pub csrf: String,
     pub is_admin: bool,
@@ -63,6 +70,8 @@ pub fn doctor_opts(doctors: &[Doctor], selected: &str) -> Vec<Opt> {
 pub struct ApptRow {
     pub id: i64,
     pub ref_code: String,
+    pub initials: String,
+    pub date_short: String,
     pub date: String,
     pub time: String,
     pub patient_name: String,
@@ -88,6 +97,8 @@ impl ApptRow {
         Self {
             id: a.id,
             ref_code: a.ref_code.clone(),
+            initials: initials(&a.patient_name),
+            date_short: a.appointment_date.format("%a, %d %b").to_string(),
             date: fmt_date(a.appointment_date),
             time: fmt_time(a.appointment_time),
             patient_name: a.patient_name.clone(),
@@ -170,8 +181,32 @@ pub struct ClosedRow {
     pub reason: String,
 }
 
+/// One column of the "next 7 days" chart.
+pub struct DayBar {
+    pub weekday: String,
+    pub day: String,
+    pub count: i64,
+    /// Bar height in px on a 140px track (0 when empty), and its top y.
+    pub bar: i64,
+    pub bar_y: i64,
+    pub is_today: bool,
+    /// Only the busiest day and today carry a value label; the rest are in the tooltip and table.
+    pub show_value: bool,
+    pub tip: String,
+    pub url: String,
+}
+
+/// A status filter tab on the appointment list.
+pub struct Tab {
+    pub label: &'static str,
+    pub url: String,
+    pub count: i64,
+    pub active: bool,
+}
+
 pub struct UserRow {
     pub id: i64,
+    pub initials: String,
     pub name: String,
     pub email: String,
     pub role: String,
@@ -210,6 +245,8 @@ pub struct ErrorPage {
 #[template(path = "dashboard.html")]
 pub struct DashboardPage {
     pub nav: Nav,
+    pub greeting: String,
+    pub week: Vec<DayBar>,
     pub today_label: String,
     pub today_total: i64,
     pub today_pending: i64,
@@ -226,14 +263,21 @@ pub struct DashboardPage {
 pub struct ListPage {
     pub nav: Nav,
     pub rows: Vec<ApptRow>,
+    pub tabs: Vec<Tab>,
+    pub status: String,
     pub from: String,
     pub to: String,
     pub q: String,
-    pub statuses: Vec<Opt>,
     pub centres: Vec<Opt>,
     pub total: i64,
+    pub first: i64,
+    pub last: i64,
     pub page: i64,
     pub pages: i64,
+    pub upcoming_url: String,
+    pub today_url: String,
+    pub all_url: String,
+    pub range: &'static str,
     pub prev_url: String,
     pub next_url: String,
     pub export_url: String,

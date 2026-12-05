@@ -10,14 +10,14 @@ use axum::extract::State;
 use axum::response::Html;
 use axum::routing::{get, post};
 use axum::Router;
-use chrono::Duration;
+use chrono::{Duration, NaiveDate, Timelike};
 use sqlx::{MySql, QueryBuilder};
 
 use crate::auth::{CurrentUser, Flash};
 use crate::error::{render, AppResult};
 use crate::models::{Appointment, APPT_SELECT};
-use crate::util::{fmt_date, today};
-use crate::views::{ApptRow, DashboardPage};
+use crate::util::{fmt_date, now_dhaka, today};
+use crate::views::{ApptRow, DashboardPage, DayBar};
 use crate::AppState;
 
 pub fn router() -> Router<AppState> {
@@ -83,8 +83,54 @@ async fn dashboard(State(st): State<AppState>, user: CurrentUser, flash: Flash) 
     qb.push(" ORDER BY a.appointment_date, a.appointment_time LIMIT 15");
     let pending_rows: Vec<Appointment> = qb.build_query_as().fetch_all(&st.pool).await?;
 
+    // Bookings per day for the next 7 days (cancelled excluded).
+    let mut qb = QueryBuilder::<MySql>::new(
+        "SELECT a.appointment_date, COUNT(*) FROM appointments a WHERE a.status <> 'cancelled' AND a.appointment_date BETWEEN ",
+    );
+    qb.push_bind(today).push(" AND ").push_bind(today + Duration::days(6));
+    scope(&mut qb, &user);
+    qb.push(" GROUP BY a.appointment_date");
+    let per_day: Vec<(NaiveDate, i64)> = qb.build_query_as().fetch_all(&st.pool).await?;
+    let days: Vec<(NaiveDate, i64)> = (0..7)
+        .map(|i| {
+            let d = today + Duration::days(i);
+            (d, per_day.iter().find(|(x, _)| *x == d).map(|(_, n)| *n).unwrap_or(0))
+        })
+        .collect();
+    let max = days.iter().map(|(_, n)| *n).max().unwrap_or(0);
+    let mut max_labelled = false;
+    let week = days
+        .iter()
+        .map(|(d, n)| {
+            let is_today = *d == today;
+            let is_max = *n == max && *n > 0 && !max_labelled;
+            if is_max {
+                max_labelled = true;
+            }
+            // 132px of a 160px column, leaving room above the tallest bar for its value label.
+            let bar = if max > 0 && *n > 0 { (*n * 132 / max).max(6) } else { 0 };
+            DayBar {
+                weekday: if is_today { "Today".into() } else { d.format("%a").to_string() },
+                day: d.format("%d %b").to_string(),
+                count: *n,
+                bar,
+                bar_y: 160 - bar,
+                is_today,
+                show_value: is_today || is_max,
+                tip: format!("{}: {} booking{}", fmt_date(*d), n, if *n == 1 { "" } else { "s" }),
+                url: format!("/admin/appointments?from={0}&to={0}", d.format("%Y-%m-%d")),
+            }
+        })
+        .collect();
+
+    let hour = now_dhaka().hour();
+    let part = if hour < 12 { "morning" } else if hour < 17 { "afternoon" } else { "evening" };
+    let first_name = user.name.split_whitespace().next().unwrap_or("").to_string();
+
     render(&DashboardPage {
         nav: user.nav("dashboard", &flash),
+        greeting: format!("Good {part}, {first_name}"),
+        week,
         today_label: fmt_date(today),
         today_total: counts.iter().filter(|(k, _)| k != "cancelled").map(|(_, n)| *n).sum(),
         today_pending: count("pending"),
