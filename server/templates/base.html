@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}ODC Appointments{% endblock %} · ODC</title>
+<link rel="stylesheet" href="/static/admin.css">
+<script src="/static/admin.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/admin"><span class="mark">ODC</span> Appointments</a>
+  <button class="menu-btn" type="button" aria-controls="mainnav" aria-expanded="false">Menu</button>
+  <nav id="mainnav">
+    <a href="/admin"{% if nav.active == "dashboard" %} class="on"{% endif %}>Dashboard</a>
+    <a href="/admin/appointments"{% if nav.active == "appointments" %} class="on"{% endif %}>Appointments</a>
+    {% if nav.can_manage %}<a href="/admin/appointments/new"{% if nav.active == "new" %} class="on"{% endif %}>New booking</a>{% endif %}
+    {% if nav.is_admin %}
+    <a href="/admin/settings"{% if nav.active == "settings" %} class="on"{% endif %}>Settings</a>
+    <a href="/admin/users"{% if nav.active == "users" %} class="on"{% endif %}>Users</a>
+    <a href="/admin/api-keys"{% if nav.active == "api" %} class="on"{% endif %}>API keys</a>
+    {% endif %}
+    <span class="me">
+      <a href="/admin/account"{% if nav.active == "account" %} class="on"{% endif %}>{{ nav.name }}</a>
+      <span class="role">{{ nav.role }}</span>
+      <form method="post" action="/logout" class="inline">
+        <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+        <button type="submit" class="linkbtn">Log out</button>
+      </form>
+    </span>
+  </nav>
+</header>
+<main>
+{% if !nav.flash.is_empty() %}
+  <div class="flash{% if nav.flash_err %} err{% endif %}" role="status">{{ nav.flash }}</div>
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

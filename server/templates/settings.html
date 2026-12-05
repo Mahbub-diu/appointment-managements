@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="head"><h1>Settings</h1></div>
+
+<section class="card">
+  <div class="card-h"><h2>Weekly schedules</h2></div>
+  <p class="muted">These decide which days and times the website accepts. Weekdays: 0 = Sun, 1 = Mon, 2 = Tue, 3 = Wed, 4 = Thu, 5 = Fri, 6 = Sat.
+  "Weeks of month" is optional: <span class="mono">2,4</span> means only the 2nd and 4th of that weekday each month.</p>
+  {% for s in schedules %}
+  <form method="post" action="/admin/settings/schedules" class="row-form">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <input type="hidden" name="id" value="{{ s.id }}">
+    <div class="row-title"><b>{{ s.doctor }}</b> at <b>{{ s.centre }}</b> <span class="muted">· {{ s.weekdays_label }} · {{ s.slot_count }} slots</span></div>
+    <label>Weekdays <input name="weekdays" value="{{ s.weekdays }}" class="mono" required></label>
+    <label>Weeks of month <input name="month_weeks" value="{{ s.month_weeks }}" class="mono" placeholder="all"></label>
+    <label class="full">Slot times (HH:MM, comma separated) <textarea name="slot_times" rows="2" class="mono" required>{{ s.slot_times }}</textarea></label>
+    <label class="check"><input type="checkbox" name="is_active" value="1"{% if s.is_active %} checked{% endif %}> Active</label>
+    <div class="btns">
+      <button type="submit" class="btn primary">Save</button>
+      <button type="submit" class="btn danger" formaction="/admin/settings/schedules/{{ s.id }}/delete" data-confirm-btn="Delete this schedule?">Delete</button>
+    </div>
+  </form>
+  {% endfor %}
+
+  <details class="add">
+    <summary>Add a schedule</summary>
+    <form method="post" action="/admin/settings/schedules" class="form-grid">
+      <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+      <label>Doctor <select name="doctor_id" required>{% for o in doctor_opts %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+      <label>Centre <select name="centre_id" required>{% for o in centre_opts %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+      <label>Weekdays <input name="weekdays" class="mono" placeholder="0,1,2,3,4,6" required></label>
+      <label>Weeks of month <input name="month_weeks" class="mono" placeholder="all"></label>
+      <label class="full">Slot times <textarea name="slot_times" rows="2" class="mono" placeholder="17:00, 17:15, 17:30" required></textarea></label>
+      <label class="check"><input type="checkbox" name="is_active" value="1" checked> Active</label>
+      <div class="full"><button type="submit" class="btn primary">Add schedule</button></div>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Closed dates</h2></div>
+  <p class="muted">Holidays or days the doctor is away. The website shows every slot on these days as booked.</p>
+  {% if closed.is_empty() %}
+    <p class="empty">No upcoming closed dates.</p>
+  {% else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Applies to</th><th>Reason</th><th></th></tr></thead>
+    <tbody>
+    {% for c in closed %}
+      <tr>
+        <td class="nowrap">{{ c.date }}</td>
+        <td>{{ c.centre }}</td>
+        <td>{{ c.reason }}</td>
+        <td>
+          <form method="post" action="/admin/settings/closed/{{ c.id }}/delete" data-confirm="Remove this closed date?">
+            <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+            <button type="submit" class="linkbtn danger">Remove</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  <form method="post" action="/admin/settings/closed" class="form-grid compact">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <label>Date <input type="date" name="closed_on" required></label>
+    <label>Centre <select name="centre_id">{% for o in closed_centre_opts %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+    <label>Reason <input name="reason" maxlength="200" placeholder="e.g. Eid holiday"></label>
+    <div><button type="submit" class="btn primary">Add closed date</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Centres</h2></div>
+  <p class="muted">The code must match the centre id used on the website (<span class="mono">greenroad</span>, <span class="mono">chattogram</span>).</p>
+  {% for c in centres %}
+  <form method="post" action="/admin/settings/centres" class="row-form">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <input type="hidden" name="id" value="{{ c.id }}">
+    <label>Code <input name="code" value="{{ c.code }}" class="mono" required></label>
+    <label>Name <input name="name" value="{{ c.name }}" required></label>
+    <label class="full">Address <input name="address" value="{{ c.address }}"></label>
+    <label>Phone <input name="phone" value="{{ c.phone }}"></label>
+    <label>Order <input name="sort_order" value="{{ c.sort_order }}" type="number"></label>
+    <label class="check"><input type="checkbox" name="is_active" value="1"{% if c.is_active %} checked{% endif %}> Active</label>
+    <div class="btns"><button type="submit" class="btn primary">Save</button></div>
+  </form>
+  {% endfor %}
+  <details class="add">
+    <summary>Add a centre</summary>
+    <form method="post" action="/admin/settings/centres" class="form-grid">
+      <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+      <label>Code <input name="code" class="mono" placeholder="uttara" required></label>
+      <label>Name <input name="name" required></label>
+      <label class="full">Address <input name="address"></label>
+      <label>Phone <input name="phone"></label>
+      <label>Order <input name="sort_order" type="number" value="0"></label>
+      <label class="check"><input type="checkbox" name="is_active" value="1" checked> Active</label>
+      <div class="full"><button type="submit" class="btn primary">Add centre</button></div>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Doctors</h2></div>
+  {% for d in doctors %}
+  <form method="post" action="/admin/settings/doctors" class="row-form">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <input type="hidden" name="id" value="{{ d.id }}">
+    <label>Name <input name="name" value="{{ d.name }}" required></label>
+    <label>Slug <input name="slug" value="{{ d.slug }}" class="mono" required></label>
+    <label class="full">Title <input name="title" value="{{ d.title }}"></label>
+    <label class="check"><input type="checkbox" name="is_active" value="1"{% if d.is_active %} checked{% endif %}> Active</label>
+    <div class="btns"><span class="muted">ID {{ d.id }}</span> <button type="submit" class="btn primary">Save</button></div>
+  </form>
+  {% endfor %}
+  <details class="add">
+    <summary>Add a doctor</summary>
+    <form method="post" action="/admin/settings/doctors" class="form-grid">
+      <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+      <label>Name <input name="name" required></label>
+      <label>Slug <input name="slug" class="mono" placeholder="dr-name" required></label>
+      <label class="full">Title <input name="title"></label>
+      <label class="check"><input type="checkbox" name="is_active" value="1" checked> Active</label>
+      <div class="full"><button type="submit" class="btn primary">Add doctor</button></div>
+    </form>
+  </details>
+</section>
+{% endblock %}

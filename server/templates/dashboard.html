@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="head">
+  <h1>Dashboard</h1>
+  <p class="muted">{{ today_label }}</p>
+</div>
+
+<section class="stats">
+  <div class="stat"><span class="n">{{ today_total }}</span><span class="l">Today</span></div>
+  <div class="stat"><span class="n">{{ today_confirmed }}</span><span class="l">Confirmed today</span></div>
+  <div class="stat"><span class="n">{{ today_done }}</span><span class="l">Visited today</span></div>
+  <a class="stat warn" href="/admin/appointments?status=pending"><span class="n">{{ pending_upcoming }}</span><span class="l">Waiting for a call</span></a>
+  <div class="stat"><span class="n">{{ week_total }}</span><span class="l">Next 7 days</span></div>
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Today</h2><span class="muted">{{ today_pending }} still pending</span></div>
+  {% if today_rows.is_empty() %}
+    <p class="empty">No appointments today.</p>
+  {% else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Time</th><th>Patient</th><th>Mobile</th><th>Centre</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in today_rows %}
+      <tr>
+        <td class="nowrap">{{ r.time }}</td>
+        <td>{{ r.patient_name }}</td>
+        <td class="mono"><a href="tel:{{ r.mobile }}">{{ r.mobile }}</a></td>
+        <td>{{ r.centre }}</td>
+        <td><span class="badge s-{{ r.status }}">{{ r.status_label }}</span></td>
+        <td><a href="/admin/appointments/{{ r.id }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-h"><h2>Waiting for confirmation</h2><a href="/admin/appointments?status=pending">See all</a></div>
+  {% if pending_rows.is_empty() %}
+    <p class="empty">Nothing waiting. 🎉</p>
+  {% else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Date</th><th>Time</th><th>Patient</th><th>Mobile</th><th>Centre</th><th>Booked</th><th></th></tr></thead>
+    <tbody>
+    {% for r in pending_rows %}
+      <tr>
+        <td class="nowrap">{{ r.date }}</td>
+        <td class="nowrap">{{ r.time }}</td>
+        <td>{{ r.patient_name }}</td>
+        <td class="mono"><a href="tel:{{ r.mobile }}">{{ r.mobile }}</a></td>
+        <td>{{ r.centre }}</td>
+        <td class="muted nowrap">{{ r.created }}</td>
+        <td><a href="/admin/appointments/{{ r.id }}">Open</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

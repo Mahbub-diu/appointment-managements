@@ -861,9 +861,31 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var NUM_DAYS = 7;
 
-  // DEMO availability — replace with real booked slots from your server.
-  // Connect real booked slots from your booking system here. Until then no slot is shown as booked.
-  function isBooked(dayIdx, slotIdx) { return false; }
+  // Live availability from the ODC appointment server (through api-proxy.php on this site).
+  var API = 'api-proxy.php';
+  var BOOKED = {}, CLOSED = {}, loadSeq = 0;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function to24(t) { var m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t); if (!m) return t; var h = +m[1] % 12; if (/PM/i.test(m[3])) h += 12; return pad(h) + ':' + m[2]; }
+  function isBooked(dayIdx, slotIdx) {
+    var d = DAYLIST[dayIdx]; if (!d) return false;
+    var k = iso(d), t = to24(TIMES[slotIdx]);
+    if (CLOSED[k]) return true;
+    if (isToday(d)) { var n = new Date(); if (t <= pad(n.getHours()) + ':' + pad(n.getMinutes())) return true; }
+    return !!(BOOKED[k] && BOOKED[k].indexOf(t) > -1);
+  }
+  function loadBooked() {
+    if (!window.fetch || !DAYLIST.length) return;
+    var seq = ++loadSeq;
+    var url = API + '?action=booked&centre=' + encodeURIComponent(CENTERS[st.center].id) +
+      '&from=' + iso(DAYLIST[0]) + '&to=' + iso(DAYLIST[DAYLIST.length - 1]);
+    fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (seq !== loadSeq || !j || j.status !== 'success') return;
+      BOOKED = j.booked || {}; CLOSED = {};
+      (j.closed || []).forEach(function (d) { CLOSED[d] = 1; });
+      if (st.slot >= 0 && isBooked(st.date, st.slot)) st.slot = -1;
+      render();
+    }).catch(function () {});
+  }
 
   /* ---- State ---- */
   var today = new Date(); today.setHours(0,0,0,0);
@@ -887,7 +909,7 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
       b.setAttribute('aria-pressed', st.center === i);
       b.innerHTML = '<span class="center-top"><span class="center-name">' + c.name + '</span><span class="radio"></span></span>' +
         '<span class="center-addr">' + c.addr + '</span><span class="center-hrs">' + c.hours + '</span>';
-      b.onclick = function () { st.center = i; st.date = 0; st.slot = -1; DAYLIST = i === 1 ? ctgDays() : dhakaDays(); TIMES = TIMES_C[i]; render(); };
+      b.onclick = function () { st.center = i; st.date = 0; st.slot = -1; DAYLIST = i === 1 ? ctgDays() : dhakaDays(); TIMES = TIMES_C[i]; BOOKED = {}; CLOSED = {}; render(); loadBooked(); };
       box.appendChild(b);
     });
   }
@@ -958,8 +980,9 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
     if (st.gender < 0) errs.push('লিঙ্গ নির্বাচন করুন');
     if (errs.length) { msg.textContent = errs.join(' · '); return; }
 
-    // Sends the booking request to the clinic on WhatsApp (replace with your booking endpoint later).
-    var d = dateAt(st.date), f = this;
+    // Sends the booking to the ODC appointment server. If the server cannot be reached,
+    // a WhatsApp link is offered instead so the patient's request is not lost.
+    var d = dateAt(st.date), f = this, btn = f.querySelector('button[type=submit]');
     var email = f.querySelector('[name=email]').value.trim();
     var text = ['*অ্যাপয়েন্টমেন্ট রিকোয়েস্ট · ODC Dental Center*',
       'সেন্টার: ' + CENTERS[st.center].name,
@@ -969,16 +992,50 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
       'মোবাইল: ' + mob.value.replace(/\D/g, ''),
       'জন্ম তারিখ: ' + dob.value,
       'লিঙ্গ: ' + (st.gender === 0 ? 'পুরুষ' : 'মহিলা')].concat(email ? ['ইমেইল: ' + email] : []).join('\n');
-    var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
-    var fb = f.querySelector('.wafb');
-    if (!fb) { fb = document.createElement('a'); fb.className = 'wafb'; fb.target = '_blank'; fb.rel = 'noopener'; fb.textContent = 'WhatsApp খোলেনি? এখানে ট্যাপ করুন'; msg.parentNode.appendChild(fb); }
-    fb.href = url;
-    try { window.open(url, '_blank', 'noopener'); } catch (_) {}
-    msg.className = 'form-msg ok';
-    msg.textContent = 'WhatsApp-এ আপনার বুকিং রিকোয়েস্ট তৈরি হয়েছে — পাঠান বাটন চাপুন। অ্যাপয়েন্টমেন্ট নিশ্চিত করার জন্য হটলাইন থেকে আপনাকে কল দেওয়া হবে, অথবা এখনই হটলাইনে কল করুন।';
+    function waFallback() {
+      var url = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text);
+      var fb = f.querySelector('.wafb');
+      if (!fb) { fb = document.createElement('a'); fb.className = 'wafb'; fb.target = '_blank'; fb.rel = 'noopener'; fb.textContent = 'WhatsApp-এ বুকিং পাঠান'; msg.parentNode.appendChild(fb); }
+      fb.href = url;
+    }
+    var old = f.querySelector('.wafb'); if (old) old.parentNode.removeChild(old);
+
+    var body = new URLSearchParams();
+    body.append('name', name.value.trim());
+    body.append('mobile', mob.value.replace(/\D/g, ''));
+    body.append('email', email);
+    body.append('dob', dob.value);
+    body.append('gender', st.gender === 0 ? 'male' : 'female');
+    body.append('centre', CENTERS[st.center].id);
+    body.append('date', iso(d));
+    body.append('time', to24(TIMES[st.slot]));
+
+    btn.disabled = true;
+    msg.textContent = 'বুকিং পাঠানো হচ্ছে…';
+    fetch(API + '?action=book', { method: 'POST', body: body, credentials: 'same-origin' })
+      .then(function (r) { return r.json().catch(function () { return null; }); })
+      .then(function (j) {
+        btn.disabled = false;
+        if (j && j.status === 'success') {
+          msg.className = 'form-msg ok';
+          msg.textContent = 'আপনার বুকিং রিকোয়েস্ট জমা হয়েছে। রেফারেন্স: ' + j.reference + '। অ্যাপয়েন্টমেন্ট নিশ্চিত করতে ক্লিনিক থেকে আপনাকে কল করা হবে, অথবা এখনই হটলাইনে কল করুন।';
+          f.reset(); st.slot = -1; st.gender = -1;
+          render(); loadBooked();
+          return;
+        }
+        msg.textContent = (j && j.message) || 'বুকিং পাঠানো যায়নি। আবার চেষ্টা করুন অথবা হটলাইনে কল করুন।';
+        if (j && j.code === 'slot_taken') { st.slot = -1; loadBooked(); }
+        if (!j || !j.code || j.code === 'server_error' || j.code === 'unavailable') waFallback();
+      })
+      .catch(function () {
+        btn.disabled = false;
+        msg.textContent = 'সার্ভারে সংযোগ করা যায়নি। আবার চেষ্টা করুন অথবা WhatsApp-এ বুকিং পাঠান।';
+        waFallback();
+      });
   });
 
   render();
+  loadBooked();
 })();
 </script>
 </section>

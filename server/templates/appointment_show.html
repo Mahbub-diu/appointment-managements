@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ a.patient_name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div>
+    <p class="crumb"><a href="/admin/appointments">Appointments</a> / <span class="mono">{{ a.ref_code }}</span></p>
+    <h1>{{ a.patient_name }} <span class="badge s-{{ a.status }}">{{ a.status_label }}</span></h1>
+  </div>
+</div>
+
+<div class="grid2">
+  <section class="card">
+    <div class="card-h"><h2>Appointment</h2></div>
+    <dl class="facts">
+      <dt>Date</dt><dd>{{ a.date }}</dd>
+      <dt>Time</dt><dd>{{ a.time }}</dd>
+      <dt>Centre</dt><dd>{{ a.centre }}</dd>
+      <dt>Doctor</dt><dd>{{ a.doctor }}</dd>
+      <dt>Mobile</dt><dd class="mono"><a href="tel:{{ a.mobile }}">{{ a.mobile }}</a></dd>
+      <dt>Email</dt><dd>{% if a.email.is_empty() %}<span class="muted">—</span>{% else %}{{ a.email }}{% endif %}</dd>
+      <dt>Date of birth</dt><dd>{% if a.dob.is_empty() %}<span class="muted">—</span>{% else %}{{ a.dob }}{% endif %}</dd>
+      <dt>Gender</dt><dd>{{ a.gender }}</dd>
+      <dt>Booked via</dt><dd>{{ a.source }}, {{ a.created }}</dd>
+      {% if !a.notes.is_empty() %}<dt>Notes</dt><dd class="pre">{{ a.notes }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><h2>Change status</h2></div>
+    <div class="status-btns">
+      {% for s in status_actions %}
+      <form method="post" action="/admin/appointments/{{ a.id }}/status"{% if s.value == "cancelled" %} data-confirm="Cancel this appointment? The slot will become free again."{% endif %}>
+        <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+        <input type="hidden" name="status" value="{{ s.value }}">
+        <button type="submit" class="btn s-{{ s.value }}">Mark {{ s.label }}</button>
+      </form>
+      {% endfor %}
+    </div>
+
+    <h3>History</h3>
+    {% if history.is_empty() %}
+      <p class="empty">No changes yet.</p>
+    {% else %}
+    <ul class="history">
+      {% for h in history %}
+      <li><span class="muted">{{ h.when }}</span> · <b>{{ h.who }}</b> {{ h.action }}{% if !h.details.is_empty() %}: {{ h.details }}{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+
+{% if can_edit %}
+<section class="card">
+  <div class="card-h"><h2>Edit or reschedule</h2></div>
+  <form method="post" action="/admin/appointments/{{ a.id }}/edit" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <label>Centre
+      <select name="centre_id" required>{% for o in centres %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label>Date <input type="date" name="date" value="{{ form.date }}" required></label>
+    <label>Time <input type="time" name="time" value="{{ form.time }}" step="300" required></label>
+    <label>Patient name <input type="text" name="name" value="{{ form.name }}" maxlength="100" required></label>
+    <label>Mobile <input type="tel" name="mobile" value="{{ form.mobile }}" required></label>
+    <label>Email <input type="email" name="email" value="{{ form.email }}"></label>
+    <label>Date of birth <input type="date" name="dob" value="{{ form.dob }}"></label>
+    <label>Gender
+      <select name="gender" required>{% for o in genders %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label class="full">Notes (internal) <textarea name="notes" rows="3" maxlength="2000">{{ form.notes }}</textarea></label>
+    <div class="full"><button type="submit" class="btn primary">Save changes</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

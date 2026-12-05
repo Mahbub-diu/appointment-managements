@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Log in · ODC Appointments</title>
+<link rel="stylesheet" href="/static/admin.css">
+</head>
+<body class="login-body">
+<main class="login">
+  <div class="login-card">
+    <p class="brand"><span class="mark">ODC</span> Appointments</p>
+    <h1>Log in</h1>
+    {% if !error.is_empty() %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      <label>Email
+        <input type="email" name="email" value="{{ email }}" required autocomplete="username" autofocus>
+      </label>
+      <label>Password
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button type="submit" class="btn primary wide">Log in</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# /etc/systemd/system/odc-appointment.service
+[Unit]
+Description=ODC appointment server
+After=network-online.target mysql.service mariadb.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=odc
+Group=odc
+Environment=ODC_ENV_FILE=/etc/odc-appointment/env
+ExecStart=/opt/odc-appointment/odc-appointment serve
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the process can read its binary and env file and talk to the network, nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

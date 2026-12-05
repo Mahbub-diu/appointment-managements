@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}New booking{% endblock %}
+{% block content %}
+<div class="head"><h1>New booking</h1></div>
+<p class="muted">For phone or walk-in patients. Staff bookings can use any time; the same doctor still cannot be booked twice in one slot.</p>
+{% if !error.is_empty() %}<div class="flash err" role="alert">{{ error }}</div>{% endif %}
+<section class="card">
+  <form method="post" action="/admin/appointments/new" class="form-grid">
+    <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+    <label>Doctor
+      <select name="doctor_id" required>{% for o in doctors %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label>Centre
+      <select name="centre_id" required>{% for o in centres %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label>Date <input type="date" name="date" value="{{ form.date }}" required></label>
+    <label>Time <input type="time" name="time" value="{{ form.time }}" step="300" required></label>
+    <label>Patient name <input type="text" name="name" value="{{ form.name }}" maxlength="100" required></label>
+    <label>Mobile <input type="tel" name="mobile" value="{{ form.mobile }}" placeholder="01XXXXXXXXX" required></label>
+    <label>Email <input type="email" name="email" value="{{ form.email }}"></label>
+    <label>Date of birth <input type="date" name="dob" value="{{ form.dob }}"></label>
+    <label>Gender
+      <select name="gender" required>{% for o in genders %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label>Status
+      <select name="status">{% for o in statuses %}<option value="{{ o.value }}"{% if o.selected %} selected{% endif %}>{{ o.label }}</option>{% endfor %}</select>
+    </label>
+    <label class="full">Notes (internal) <textarea name="notes" rows="3" maxlength="2000">{{ form.notes }}</textarea></label>
+    <div class="full"><button type="submit" class="btn primary">Create booking</button></div>
+  </form>
+</section>
+{% endblock %}

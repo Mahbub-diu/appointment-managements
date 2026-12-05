@@ -1,133 +1,142 @@
 <?php
-// api-proxy.php — Bridge between sarwerbiplob.com and appointment.myodcclinic.com
+// api-proxy.php: bridge between this site's booking form and the ODC appointment server.
+//
+// The API key must never reach the browser, so it lives in a config file ONE LEVEL ABOVE
+// the public web folder (e.g. /home/<user>/odc-api-config.php), which cannot be downloaded:
+//
+//   <?php
+//   return [
+//       'api_base' => 'https://appointment.myodcclinic.com/api/v1',
+//       'api_key'  => 'odc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+//   ];
+//
+// Environment variables ODC_API_BASE / ODC_API_KEY work too.
+
 declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
+header('Cache-Control: no-store');
 
-const CLINIC_BASE_URL = 'https://appointment.myodcclinic.com';
-const DOCTOR_ID       = '3'; // Dr. Sarwer Biplob
-
-$action = $_GET['action'] ?? '';
-
-/**
- * Helper to execute cURL requests cleanly
- */
-function forwardRequest(string $url, string $method = 'GET', array $postFields = []): array
+function reply(int $status, array $body): void
 {
-    $ch = curl_init();
+    http_response_code($status);
+    echo json_encode($body, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 
-    $options = [
-        CURLOPT_URL            => $url,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_TIMEOUT        => 20,
-        CURLOPT_HTTPHEADER     => [
-            'Accept: application/json, text/html;q=0.9',
-            'X-Requested-With: XMLHttpRequest',
-        ],
+function fail(int $status, string $message, string $code = 'unavailable'): void
+{
+    reply($status, ['status' => 'error', 'code' => $code, 'message' => $message]);
+}
+
+$configFile = dirname(__DIR__) . '/odc-api-config.php';
+$config = is_file($configFile) ? (require $configFile) : [];
+$apiBase = rtrim((string) ($config['api_base'] ?? (getenv('ODC_API_BASE') ?: '')), '/');
+$apiKey  = (string) ($config['api_key'] ?? (getenv('ODC_API_KEY') ?: ''));
+
+if ($apiBase === '' || $apiKey === '') {
+    error_log('api-proxy: odc-api-config.php is missing or incomplete');
+    fail(503, 'অনলাইন বুকিং সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে হটলাইনে কল করুন।');
+}
+
+/** Forwards a request to the appointment API and relays its status code and JSON body. */
+function forward(string $method, string $url, ?array $json, string $apiKey): void
+{
+    $ch = curl_init($url);
+    $headers = [
+        'Accept: application/json',
+        'X-API-Key: ' . $apiKey,
+        'X-Client-IP: ' . substr((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
     ];
-
+    $opts = [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => false,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT        => 15,
+        CURLOPT_SSL_VERIFYPEER => true,
+        CURLOPT_SSL_VERIFYHOST => 2,
+    ];
     if ($method === 'POST') {
-        $options[CURLOPT_POST]       = true;
-        $options[CURLOPT_POSTFIELDS] = http_build_query($postFields);
+        $headers[] = 'Content-Type: application/json';
+        $opts[CURLOPT_POST] = true;
+        $opts[CURLOPT_POSTFIELDS] = json_encode($json, JSON_UNESCAPED_UNICODE);
     }
+    $opts[CURLOPT_HTTPHEADER] = $headers;
+    curl_setopt_array($ch, $opts);
 
-    curl_setopt_array($ch, $options);
-    $body     = curl_exec($ch);
-    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $error    = curl_error($ch);
+    $body   = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error  = curl_error($ch);
     curl_close($ch);
 
-    return [
-        'ok'     => ($error === '' && $httpCode >= 200 && $httpCode < 400),
-        'status' => $httpCode ?: 502,
-        'body'   => $body !== false ? $body : '',
-        'error'  => $error,
-    ];
+    if ($body === false || $status === 0) {
+        error_log('api-proxy: appointment server unreachable: ' . $error);
+        fail(502, 'বুকিং সার্ভারে সংযোগ করা যায়নি। আবার চেষ্টা করুন অথবা হটলাইনে কল করুন।');
+    }
+    $decoded = json_decode((string) $body, true);
+    if (!is_array($decoded)) {
+        error_log("api-proxy: non-JSON reply (HTTP $status)");
+        fail(502, 'বুকিং সার্ভার থেকে সঠিক উত্তর পাওয়া যায়নি। হটলাইনে কল করুন।');
+    }
+    if ($status === 401) {
+        // Never tell the browser about key problems; log them for the site owner instead.
+        error_log('api-proxy: API key rejected; check odc-api-config.php');
+        fail(503, 'অনলাইন বুকিং সাময়িকভাবে বন্ধ আছে। অনুগ্রহ করে হটলাইনে কল করুন।');
+    }
+    reply($status, $decoded);
 }
 
-// 1. Fetch already-booked slots for a given date & centre
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'booked_times') {
-    $date   = trim((string) ($_GET['date'] ?? ''));
-    $centre = trim((string) ($_GET['centre'] ?? ''));
-
-    if ($date === '' || $centre === '') {
-        http_response_code(400);
-        echo json_encode(['status' => 'error', 'message' => 'Date and centre are required.']);
-        exit;
+/** Only accept POSTs that come from a page on this same site. */
+function same_origin(): bool
+{
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    $source = (string) ($_SERVER['HTTP_ORIGIN'] ?? ($_SERVER['HTTP_REFERER'] ?? ''));
+    $sourceHost = strtolower((string) parse_url($source, PHP_URL_HOST));
+    $port = parse_url($source, PHP_URL_PORT);
+    if ($port !== null && $port !== false) {
+        $sourceHost .= ':' . $port;
     }
-
-    $query = http_build_query([
-        'doctor_id' => DOCTOR_ID,
-        'date'      => $date,
-        'centre'    => $centre,
-    ]);
-
-    $res = forwardRequest(CLINIC_BASE_URL . '/appointments/bookedTimesApi?' . $query, 'GET');
-
-    if (!$res['ok']) {
-        http_response_code($res['status']);
-        echo json_encode([
-            'status'  => 'error',
-            'message' => 'Could not fetch booked slots from clinic server.',
-            'detail'  => $res['error'],
-        ]);
-        exit;
-    }
-
-    // Pass through clinic JSON response directly
-    echo $res['body'];
-    exit;
+    return $host !== '' && $sourceHost === $host;
 }
 
-// 2. Submit appointment booking
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'book') {
-    $required = ['name', 'mobile', 'gender', 'centre', 'appointment_date', 'appointment_time'];
-    foreach ($required as $field) {
-        if (trim((string) ($_POST[$field] ?? '')) === '') {
-            http_response_code(422);
-            echo json_encode(['status' => 'error', 'message' => "Missing required field: {$field}"]);
-            exit;
-        }
+$action = (string) ($_GET['action'] ?? '');
+$method = (string) ($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+$centre = static fn (string $v): string => preg_match('/^[a-z0-9_-]{1,40}$/', $v) ? $v : '';
+$date   = static fn (string $v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : '';
+
+// 1. Booked slots (and closed days) for a centre and date range.
+if ($method === 'GET' && $action === 'booked') {
+    $c = $centre((string) ($_GET['centre'] ?? ''));
+    $from = $date((string) ($_GET['from'] ?? ''));
+    $to = $date((string) ($_GET['to'] ?? ''));
+    if ($c === '' || $from === '' || $to === '') {
+        fail(400, 'centre, from and to are required.', 'invalid');
     }
-
-    $payload = [
-        'doctor_id'        => DOCTOR_ID, // Locked to Dr. Sarwer Biplob (ID: 3)
-        'name'             => trim((string) $_POST['name']),
-        'mobile'           => trim((string) $_POST['mobile']),
-        'email'            => trim((string) ($_POST['email'] ?? '')),
-        'dob'              => trim((string) ($_POST['dob'] ?? '')),
-        'gender'           => trim((string) $_POST['gender']),
-        'centre'           => trim((string) $_POST['centre']),
-        'appointment_date' => trim((string) $_POST['appointment_date']),
-        'appointment_time' => trim((string) $_POST['appointment_time']),
-    ];
-
-    $res = forwardRequest(CLINIC_BASE_URL . '/appointments/book', 'POST', $payload);
-
-    if (!$res['ok']) {
-        http_response_code($res['status']);
-        echo json_encode([
-            'status'  => 'error',
-            'message' => 'Failed to submit booking to appointment.myodcclinic.com.',
-            'detail'  => $res['error'],
-        ]);
-        exit;
-    }
-
-    // If clinic returns JSON, pass it through; otherwise wrap HTML redirect/confirmation cleanly
-    $decoded = json_decode($res['body'], true);
-    if (json_last_error() === JSON_ERROR_NONE) {
-        echo json_encode($decoded);
-    } else {
-        echo json_encode([
-            'status'  => 'success',
-            'message' => 'Your appointment with Dr. Sarwer Biplob has been submitted.',
-            'booking' => $payload,
-        ]);
-    }
-    exit;
+    forward('GET', $apiBase . '/booked?' . http_build_query(['centre' => $c, 'from' => $from, 'to' => $to]), null, $apiKey);
 }
 
-http_response_code(405);
-echo json_encode(['status' => 'error', 'message' => 'Invalid endpoint or HTTP method.']);
+// 2. Submit a booking.
+if ($method === 'POST' && $action === 'book') {
+    if (!same_origin()) {
+        fail(403, 'Forbidden.', 'forbidden');
+    }
+    $field = static fn (string ...$names): string => trim((string) (array_values(array_filter(
+        array_map(static fn ($n) => $_POST[$n] ?? null, $names),
+        static fn ($v) => $v !== null
+    ))[0] ?? ''));
+
+    forward('POST', $apiBase . '/appointments', [
+        'name'   => mb_substr($field('name'), 0, 120),
+        'mobile' => mb_substr($field('mobile'), 0, 20),
+        'email'  => mb_substr($field('email'), 0, 150),
+        'dob'    => mb_substr($field('dob'), 0, 10),
+        'gender' => mb_substr($field('gender'), 0, 10),
+        'centre' => $centre($field('centre', 'center')),
+        'date'   => $date($field('date', 'appointment_date')),
+        'time'   => mb_substr($field('time', 'appointment_time'), 0, 10),
+    ], $apiKey);
+}
+
+fail(405, 'Invalid endpoint or method.', 'invalid');
