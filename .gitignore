@@ -1,0 +1,17 @@
+# Secrets / logs — never commit
+appointment/generate_hash.php
+**/error_log
+*.log
+.env
+.env.*
+!.env.example
+
+# Server/cPanel junk
+**/.well-known/
+**/.tmb/
+**/cgi-bin/
+
+# Build output
+target/
+node_modules/
+dist/

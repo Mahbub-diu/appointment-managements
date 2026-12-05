@@ -1,0 +1,27 @@
+
+
+# React Router & SPA Fallback Settings
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  
+  # If the file or directory exists, serve it directly (e.g. JS, CSS, images)
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Route all other requests to index.html
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Ensure correct MIME type for JS modules
+<IfModule mod_headers.c>
+  AddType application/javascript .js .mjs
+</IfModule>
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php82” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php82 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

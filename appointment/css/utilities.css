@@ -1,0 +1,11 @@
+body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+header { font-size: 1.2rem; }
+.text-center { text-align: center; }
+.p-2 { padding: 1rem; }
+.mt-2 { margin-top: 1rem; }
+.btn { padding: 0.5rem 1rem; border: none; cursor: pointer; }
+.bg-primary { background: #3498db; color: #fff; }
+.bg-danger { background: #e74c3c; color: #fff; }
+.card { border: 1px solid #ccc; padding: 1rem; margin: 0.5rem; border-radius: 5px; }
+.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { border: 1px solid #ccc; padding: 0.5rem; }

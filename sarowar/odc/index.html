@@ -1,0 +1,1142 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ODC Dental Center</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@500&family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: clinical-calm single page — finder-led hero, tabbed services, doctor dossier, guided booking. Sky blue on white with cool grays. */
+:root{
+  --bg:#F5F7FA; --surface:#FFFFFF; --ink:#1F2A35; --muted:#5E6B78; --line:#DCE3EA;
+  --pine:#0279B8; --pine-soft:#E2F2FB; --saffron:#0277B6; --on-saffron:#FFFFFF;
+  --warn:#A3471F; --warn-soft:#FBEDE4;
+  --f-display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body:"Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r:14px; --maxw:1120px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141A; --surface:#151D25; --ink:#E6ECF1; --muted:#9AA7B3; --line:#26313C;
+  --pine:#7DD3FC; --pine-soft:#12303F; --saffron:#38BDF8; --on-saffron:#062033;
+  --warn:#F0A07A; --warn-soft:#3A2219; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#151D25; --ink:#E6ECF1; --muted:#9AA7B3; --line:#26313C;
+  --pine:#7DD3FC; --pine-soft:#12303F; --saffron:#38BDF8; --on-saffron:#062033;
+  --warn:#F0A07A; --warn-soft:#3A2219; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+.wrap{max-width:var(--maxw);margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(2.1rem,5.2vw,3.6rem)}
+h2{font-size:clamp(1.7rem,3.4vw,2.5rem)}
+h3{font-size:1.15rem;font-weight:500}
+p{margin:0}
+a{color:var(--pine)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pine)}
+.lede{color:var(--muted);max-width:60ch;font-size:1.06rem}
+section{padding-block:clamp(56px,8vw,96px)}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:6px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font:600 .98rem var(--f-body);padding:12px 20px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;text-decoration:none;transition:transform .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--saffron);color:var(--on-saffron)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--pine)}
+.btn svg{width:18px;height:18px}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:var(--pine);display:grid;place-items:center;color:var(--bg);font:700 .95rem var(--f-display)}
+.brand b{font-family:var(--f-display);font-size:1.1rem;display:block;line-height:1;white-space:nowrap}
+.brand small{font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.links{display:flex;gap:4px;align-items:center}
+.links a{color:var(--ink);text-decoration:none;font-weight:500;padding:8px 12px;white-space:nowrap;border-radius:999px;font-size:.95rem}
+.links a:hover{background:var(--pine-soft)}
+.menu-btn{display:none;background:none;border:1.5px solid var(--line);border-radius:10px;width:42px;height:42px;color:var(--ink);cursor:pointer}
+@media (max-width:1140px){
+  .links{position:absolute;top:66px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--surface);border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px)) 16px;display:none}
+  .links.open{display:flex}
+  .links a{padding:12px}
+  .menu-btn{display:grid;place-items:center}
+  .nav .btn-primary.hide-sm{display:none}
+}
+
+/* hero */
+.hero{padding-block:clamp(40px,6vw,72px) clamp(48px,7vw,80px)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(28px,5vw,64px);align-items:start}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero-copy{display:flex;flex-direction:column;gap:22px;min-width:0}
+.hero h1 em{font-style:normal;color:var(--pine)}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.creds{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--f-mono);font-size:.74rem;padding:6px 10px;border-radius:8px;background:var(--pine-soft);color:var(--ink)}
+.arch{margin-top:6px;max-width:440px}
+.arch svg{width:100%;height:auto;display:block}
+.arch .t{fill:var(--surface);stroke:var(--line);stroke-width:1.5;cursor:pointer;transition:fill .15s}
+.arch .t:hover,.arch .t.on{fill:var(--pine-soft);stroke:var(--pine)}
+.arch text{font:500 8px var(--f-mono);fill:var(--muted);text-anchor:middle;pointer-events:none}
+.arch-cap{font-size:.82rem;color:var(--muted);font-family:var(--f-mono)}
+
+/* finder */
+.finder{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,28px);box-shadow:0 18px 50px -30px rgba(2,60,100,.35);min-width:0}
+.finder h2{font-size:1.45rem;margin-top:6px}
+.finder p.sub{color:var(--muted);font-size:.94rem;margin-top:6px}
+.sym{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sym button{font:500 .92rem var(--f-body);padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sym button[aria-pressed="true"]{background:var(--pine);border-color:var(--pine);color:var(--bg)}
+.result{margin-top:20px;border-top:1px dashed var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px}
+.result h3{font-family:var(--f-display);font-weight:700;font-size:1.2rem}
+.result .meta{font-size:.9rem;color:var(--muted)}
+.result ul{margin:0;padding-left:18px;font-size:.95rem}
+.flag{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:.9rem;font-weight:500}
+
+/* trust strip */
+.strip{border-block:1px solid var(--line);background:var(--surface)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.strip div.item{padding:22px 18px;border-left:1px solid var(--line)}
+.strip div.item:first-child{border-left:0}
+.strip b{font-family:var(--f-display);font-size:1.05rem;display:block}
+.strip span{font-size:.88rem;color:var(--muted)}
+@media (max-width:760px){.strip .wrap{grid-template-columns:1fr 1fr}.strip div.item:nth-child(3){border-left:0}.strip div.item{border-top:1px solid var(--line)}.strip div.item:nth-child(-n+2){border-top:0}}
+
+/* services */
+.sec-head{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.svc-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:500 .92rem var(--f-body);padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{position:relative;flex:1 1 220px;max-width:300px}
+.search input{width:100%;font:500 .95rem var(--f-body);padding:10px 14px 10px 38px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.svc{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.svc summary{list-style:none;cursor:pointer;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px}
+.svc summary::-webkit-details-marker{display:none}
+.svc .cat{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pine)}
+.svc .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.svc .plus{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:600;color:var(--muted);transition:transform .2s}
+.svc[open] .plus{transform:rotate(45deg);border-color:var(--pine);color:var(--pine)}
+.svc .short{font-size:.93rem;color:var(--muted)}
+.svc .body{padding:0 18px 18px;font-size:.93rem;display:flex;flex-direction:column;gap:10px}
+.svc .body dt{font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.svc .body dd{margin:2px 0 0}
+.svc .body dl{margin:0;display:flex;flex-direction:column;gap:8px}
+.linkbtn{background:none;border:0;padding:0;font:600 .93rem var(--f-body);color:var(--pine);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px}
+.empty{color:var(--muted);padding:24px 0}
+
+/* doctor */
+.doc-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,56px);align-items:start}
+@media (max-width:860px){.doc-grid{grid-template-columns:1fr}}
+.portrait{background:var(--pine);border-radius:22px;aspect-ratio:4/5;max-width:100%;position:relative;overflow:hidden;color:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;padding:24px}
+.portrait canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.22}
+.portrait .mono{position:relative;font:700 clamp(4rem,10vw,6rem) var(--f-display);line-height:.9}
+.portrait .cap{position:relative;font-family:var(--f-mono);font-size:.78rem;letter-spacing:.08em;opacity:.85;margin-top:10px}
+.doc-body{display:flex;flex-direction:column;gap:20px;min-width:0}
+.degrees{font-family:var(--f-mono);font-size:.88rem;color:var(--pine)}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.roles{grid-template-columns:1fr}}
+.role{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.role b{display:block;font-weight:600}
+.role span{font-size:.9rem;color:var(--muted)}
+.training{list-style:none;margin:0;padding:0;border-left:2px solid var(--pine-soft)}
+.training li{padding:8px 0 8px 18px;position:relative}
+.training li::before{content:"";position:absolute;left:-6px;top:16px;width:10px;height:10px;border-radius:50%;background:var(--pine)}
+.training b{font-weight:600}
+.training span{display:block;font-size:.9rem;color:var(--muted)}
+.focus{display:flex;flex-wrap:wrap;gap:8px}
+
+/* kids */
+.kids{background:var(--pine);color:var(--bg)}
+.kids .eyebrow{color:var(--bg);opacity:.8}
+.kids .btn-primary{background:var(--bg);color:var(--ink)}
+.kids-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,56px);align-items:center}
+@media (max-width:860px){.kids-grid{grid-template-columns:1fr}}
+.kids p{opacity:.9}
+.kids ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.kids li{display:flex;gap:12px;align-items:flex-start;background:color-mix(in srgb,var(--bg) 9%,transparent);border-radius:12px;padding:12px 14px}
+.kids li svg{flex:none;width:20px;height:20px;color:var(--bg);margin-top:2px}
+
+/* visit steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}}
+.step{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.step .n{font-family:var(--f-mono);font-size:.8rem;color:var(--pine)}
+.step p{font-size:.94rem;color:var(--muted)}
+
+/* booking */
+.book-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(24px,5vw,56px);align-items:start}
+@media (max-width:900px){.book-grid{grid-template-columns:1fr}}
+.contact-list{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.ci{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px}
+.ci > div{min-width:0}
+.ci small{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ci b{font-weight:600;overflow-wrap:anywhere}
+.copy{flex:none;font:600 .82rem var(--f-body);padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+form.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,30px);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form.card .full{grid-column:1/-1}
+@media (max-width:560px){form.card{grid-template-columns:1fr}}
+label{font-weight:600;font-size:.88rem;display:flex;flex-direction:column;gap:6px}
+label .opt{font-weight:400;color:var(--muted)}
+input,select,textarea{font:400 1rem var(--f-body);padding:11px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pine)}
+textarea{min-height:84px;resize:vertical}
+.slots{display:flex;gap:8px;flex-wrap:wrap}
+.slots label{flex-direction:row;align-items:center;gap:0;font-weight:500}
+.slots input{position:absolute;opacity:0;width:1px;height:1px}
+.slots span{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;font-size:.92rem}
+.slots input:checked + span{background:var(--pine);border-color:var(--pine);color:var(--bg)}
+.slots input:focus-visible + span{outline:3px solid var(--saffron);outline-offset:2px}
+.err{color:var(--warn);font-size:.82rem;font-weight:500;min-height:1em}
+.confirm{grid-column:1/-1;display:flex;flex-direction:column;gap:14px}
+.confirm .sum{background:var(--pine-soft);border-radius:12px;padding:14px 16px;font-size:.94rem;white-space:pre-line}
+.note{font-size:.86rem;color:var(--muted)}
+
+/* faq */
+.faq{max-width:780px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;padding:18px 0;display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:1.04rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--f-mono);color:var(--pine);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 18px;color:var(--muted);max-width:65ch}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding-block:36px;font-size:.9rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;justify-content:space-between}
+footer a{color:var(--ink)}
+
+/* floating whatsapp */
+.fab{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:56px;height:56px;border-radius:50%;background:var(--saffron);color:var(--on-saffron);display:grid;place-items:center;box-shadow:0 10px 28px -10px rgba(0,0,0,.45);text-decoration:none}
+.fab svg{width:26px;height:26px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;z-index:70}
+
+/* clinics */
+:root{--ok:#1B7A4C;--ok-soft:#E3F5EB}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ok:#72D3A0;--ok-soft:#163327}}
+:root[data-theme="dark"]{--ok:#72D3A0;--ok-soft:#163327}
+.clinics-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:860px){.clinics-grid{grid-template-columns:1fr}}
+.clinic{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:18px;min-width:0}
+.clinic-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.clinic-head h3{font-family:var(--f-display);font-weight:700;font-size:1.5rem;margin-top:4px}
+.pill{font:600 .8rem var(--f-body);padding:6px 11px;border-radius:999px;background:var(--pine-soft);color:var(--ink);display:inline-flex;align-items:center;gap:7px}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.pill.open{background:var(--ok-soft);color:var(--ok)}
+.pill.open::before{background:var(--ok)}
+.crow{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:.95rem;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:420px){.crow{grid-template-columns:1fr;gap:4px}}
+.crow dt{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:3px}
+.crow dd{margin:0;min-width:0}
+.crow dd small{display:block;color:var(--muted);font-size:.86rem}
+.hl{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hl + .hl{margin-top:8px}
+.hl b{font:600 1.15rem var(--f-display);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.hl .acts{display:flex;gap:6px}
+.dates{display:flex;flex-wrap:wrap;gap:8px}
+.badge-iso{display:inline-flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;color:var(--pine);border:1.5px solid var(--pine);border-radius:8px;padding:5px 10px;text-transform:uppercase}
+/* clinic photos + lightbox */
+.clinic{padding:0;overflow:hidden}
+.clinic > .cbody{padding:clamp(20px,3vw,28px);display:flex;flex-direction:column;gap:18px}
+.cphoto{position:relative;display:block;width:100%;height:260px;border:0;padding:0;cursor:zoom-in;background:var(--pine-soft);overflow:hidden}
+.cphoto img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block;transition:transform .4s}
+.cphoto:hover img{transform:scale(1.03)}
+.cphoto .tag{position:absolute;left:14px;bottom:14px;font:600 .8rem var(--f-body);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(8,14,20,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(56px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.lb img{max-width:100%;max-height:72vh;border-radius:12px;object-fit:contain}
+.lb p{color:#E8EEF3;font-size:.95rem;text-align:center;max-width:60ch}
+.lb .lbtn{position:absolute;background:rgba(255,255,255,.12);color:#fff;border:0;width:46px;height:46px;border-radius:50%;font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
+.lb .lbtn:hover{background:rgba(255,255,255,.22)}
+.lb .x{top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+.lb .pv{left:calc(12px + env(safe-area-inset-left,0px));top:50%}
+.lb .nx{right:calc(12px + env(safe-area-inset-right,0px));top:50%}
+.lb .cnt{font-family:var(--f-mono);font-size:.75rem;color:#9FB0BE;letter-spacing:.08em}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,5vw,56px);align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,4vw,40px)}
+@media (max-width:860px){.reviews{grid-template-columns:1fr}}
+.stars{display:flex;gap:4px;color:var(--pine)}
+.stars svg{width:26px;height:26px}
+.rv-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rv-points li{border-left:3px solid var(--pine);padding:4px 0 4px 14px;color:var(--muted);font-size:.95rem}
+/* language */
+.lang-btn{font:600 .9rem "Hind Siliguri",var(--f-body);padding:8px 14px;border-radius:999px;border:1.5px solid var(--pine);background:transparent;color:var(--pine);cursor:pointer;white-space:nowrap}
+.lang-btn:hover{background:var(--pine-soft)}
+html[lang="bn"]{--f-display:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--f-body:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;--f-mono:"Hind Siliguri","Noto Sans Bengali",ui-monospace,monospace}
+html[lang="bn"] body{line-height:1.75}
+html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.3;letter-spacing:0}
+html[lang="bn"] .eyebrow,html[lang="bn"] .crow dt,html[lang="bn"] .svc .cat,html[lang="bn"] .svc .body dt{letter-spacing:.02em;text-transform:none;font-weight:600}
+html[lang="bn"] .portrait .cap,html[lang="bn"] .step .n{letter-spacing:.02em}
+html[lang="bn"] .arch text{font-family:"IBM Plex Mono",ui-monospace,monospace}
+/* hero photo */
+.room{margin:4px 0 0;max-width:560px;display:flex;flex-direction:column;gap:10px}
+.room-btn{display:block;padding:0;border:0;background:var(--pine-soft);border-radius:18px;overflow:hidden;cursor:zoom-in;box-shadow:0 22px 50px -30px rgba(2,60,100,.55)}
+.room-btn img{display:block;width:100%;height:auto;aspect-ratio:1080/718;object-fit:cover;transition:transform .5s}
+.room-btn:hover img{transform:scale(1.02)}
+.room figcaption{display:flex;flex-direction:column;gap:2px;font-size:.9rem;color:var(--muted)}
+.room figcaption b{color:var(--ink);font-weight:600}
+/* doctor photo */
+.portrait.photo{background:#0B1A26;padding:22px}
+.portrait.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:46% 30%}
+.portrait.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(6,20,32,.88))}
+.portrait.photo .cap{z-index:1;color:#fff;opacity:1}
+.portrait.photo .cap b{display:block;font:700 1.15rem var(--f-display);letter-spacing:0;margin-bottom:4px}
+/* inside gallery */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:12px}
+.gal .big{grid-column:span 2;grid-row:span 2}
+.gal .wide{grid-column:span 2}
+@media (max-width:860px){.gal{grid-template-columns:1fr 1fr;grid-auto-rows:150px}}
+.gi{position:relative;display:block;width:100%;height:100%;padding:0;border:0;border-radius:16px;overflow:hidden;cursor:zoom-in;background:var(--pine-soft)}
+.gi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.gi:hover img{transform:scale(1.04)}
+.gi span{position:absolute;left:10px;bottom:10px;font:600 .8rem var(--f-body);background:var(--surface);color:var(--pine);padding:6px 11px;border-radius:999px;box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
+.feat{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(22px,4vw,48px);align-items:center;margin-top:clamp(36px,6vw,64px);background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2vw,18px)}
+@media (max-width:860px){.feat{grid-template-columns:1fr}}
+.feat .shots{display:grid;grid-template-columns:1fr;gap:10px}
+.feat .shots .gi{aspect-ratio:16/7;height:auto}
+.feat .txt{display:flex;flex-direction:column;gap:14px;padding:clamp(6px,2vw,18px)}
+.feat h3{font:700 clamp(1.6rem,3vw,2.2rem) var(--f-display);line-height:1.1}
+.feat h3 em{font-style:normal;color:var(--pine)}
+/* operating room band */
+.or{background:#0B1A26;color:#E6ECF1}
+.or .eyebrow{color:#7DD3FC}
+.or h2 em{font-style:normal;color:#7DD3FC}
+.or .lede{color:#B4C2CE}
+.or-grid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:220px;gap:12px;margin-top:28px}
+.or-grid .tall{grid-row:span 2}
+@media (max-width:860px){.or-grid{grid-template-columns:1fr 1fr;grid-auto-rows:170px}.or-grid .tall{grid-row:span 1}}
+.or .gi{background:#132836}
+.or .gi span{background:rgba(11,26,38,.85);color:#E6ECF1}
+.or .chip{background:#12303F;color:#E6ECF1}
+/* posters */
+.posters{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;scrollbar-width:thin}
+.posters .gi{flex:none;width:auto;height:320px;aspect-ratio:auto;scroll-snap-align:start;border:1px solid var(--line)}
+.posters .gi img{height:100%;width:auto}
+@media (max-width:560px){.posters .gi{height:260px}}
+</style>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="ODC home">
+      <span class="brand-mark">ODC</span>
+      <span><b>ODC Dental Center</b><small>Dhaka · Chattogram</small></span>
+    </a>
+    <nav class="links" id="links" aria-label="Main">
+      <a href="#services">Services</a>
+      <a href="#doctor">Doctor</a>
+      <a href="#clinics">Clinics</a>
+      <a href="#inside">Inside ODC</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#kids">ODC Kids</a>
+      <a href="#visit">Your visit</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="বাংলায় দেখুন">বাংলা</button>
+      <a class="btn btn-primary hide-sm" href="#book">Book a visit</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="links">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Oral &amp; Maxillofacial Surgery · Dhaka &amp; Chattogram</span>
+        <h1>Specialist care for your teeth, jaw and mouth, <em>under one roof.</em></h1>
+        <p class="lede">From a routine filling to jaw-joint treatment, implants and oral surgery, ODC brings specialist consultation, imaging and treatment together at our chambers on Green Road, Dhaka and Chatteshwari Mor, Chattogram.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#book">Book an appointment</a>
+          <a class="btn btn-ghost" href="https://wa.me/8801777515333" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>
+            WhatsApp us
+          </a>
+        </div>
+        <figure class="room">
+          <button class="room-btn" type="button" data-tour="inside" data-idx="3" aria-label="View implant surgery suite photo">
+            <img src="img/implant-suite.jpg" alt="ODC Dental Center implant surgery suite with an Osstem surgical unit, intraoral scanner and sterile setup" width="1400" height="787" style="aspect-ratio:1400/787">
+          </button>
+          <figcaption><b>Our implant surgery suite</b><span>Dedicated surgical unit, digital scanning and a sterile workflow, all under one roof.</span></figcaption>
+        </figure>
+      </div>
+
+      <aside class="finder" aria-labelledby="finderTitle">
+        <span class="eyebrow">Find the right care</span>
+        <h2 id="finderTitle">What brings you in today?</h2>
+        <p class="sub">Choose what you're noticing. We'll show which service fits and what to expect at your first visit.</p>
+        <div class="sym" id="sym" role="group" aria-label="Symptoms"></div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="strip">
+    <div class="wrap">
+      <div class="item"><b>ISO 9001:2015</b><span>Certified dental clinic in Bangladesh</span></div>
+      <div class="item"><b>Two chambers</b><span>Green Road, Dhaka · Chatteshwari Mor, Chattogram</span></div>
+      <div class="item"><b>3D imaging</b><span>CBCT scans planned and read in-house</span></div>
+      <div class="item"><b>Jaw &amp; facial pain</b><span>Dedicated TMJ and orofacial pain care</span></div>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Services</span>
+        <h2>Everything from a checkup to jaw surgery</h2>
+        <p class="lede">Tap any service to see what it treats and what happens at the visit.</p>
+      </div>
+      <div class="svc-tools">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="svcSearch" type="search" placeholder="Search, e.g. wisdom tooth" aria-label="Search services">
+        </div>
+      </div>
+      <div class="svc-grid" id="svcGrid"></div>
+      <p class="empty" id="svcEmpty" hidden>No service matches that search. Try "pain", "implant" or "child", or ask us on WhatsApp.</p>
+    </div>
+  </section>
+
+  <!-- DOCTOR -->
+  <section id="doctor" style="background:var(--surface);border-block:1px solid var(--line)">
+    <div class="wrap doc-grid">
+      <div class="portrait photo">
+        <img src="img/doctor-digital.jpg" alt="Dr. Sarwer Jamal Biplob in the ODC treatment room with a 3D intraoral scan on screen" loading="lazy">
+        <div class="cap"><b>Dr. Sarwer Jamal Biplob</b>ORAL &amp; MAXILLOFACIAL SURGEON<br>BMDC REG. NO. 5379</div>
+      </div>
+      <div class="doc-body">
+        <span class="eyebrow">Your specialist</span>
+        <h2>Dr. Sarwer Jamal Biplob</h2>
+        <div class="degrees">BDS · MCPS (Dental Surgery) · MS (Maxillofacial Surgery) · Fellowship in TMJ (FTMJF)</div>
+        <div class="degrees" style="color:var(--muted)">BMDC Reg. No. 5379</div>
+        <p class="lede">Oral &amp; maxillofacial surgeon with focused training in jaw-joint disorders, orofacial pain, implant surgery, oral medicine and 3D dental imaging. Sees patients at both ODC chambers in Dhaka and Chattogram.</p>
+        <div class="roles">
+          <div class="role"><b>Medical Officer, Faculty of Dentistry</b><span>Dept. of Oral &amp; Maxillofacial Surgery, Bangladesh Medical University</span></div>
+          <div class="role"><b>Director</b><span>ODC Dental Center · ODC Imaging Limited</span></div>
+        </div>
+        <div>
+          <h3 style="margin-bottom:10px">International training</h3>
+          <ul class="training">
+            <li><b>University of Minnesota, USA</b><span>CBCT Mini Residency · Orofacial Pain &amp; TMD</span></li>
+            <li><b>University of Kentucky, USA</b><span>Orofacial Pain Clinic</span></li>
+            <li><b>RCPS, United Kingdom</b><span>CBCT Level 1</span></li>
+            <li><b>Global TMJ Foundation</b><span>Fellowship (FTMJF)</span></li>
+            <li><b>Implant certification</b><span>USA · Korea · Malaysia</span></li>
+          </ul>
+        </div>
+        <div class="focus">
+          <span class="chip">Maxillofacial surgery</span><span class="chip">Oral medicine</span><span class="chip">TMJ</span><span class="chip">Implant</span><span class="chip">Digital dentistry</span><span class="chip">Orofacial pain</span>
+        </div>
+        <p class="note">Key Opinion Leader, Dentsply Sirona Bangladesh · International guest speaker</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPERATING ROOM -->
+  <section id="surgery" class="or">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:0">
+        <span class="eyebrow">Oral &amp; maxillofacial surgery</span>
+        <h2>Four hands. <em>One goal.</em></h2>
+        <p class="lede">Every safe outcome is built by a team: one steady rhythm between surgeon and assistant, from incision to closure. Each surgery is planned on a 3D CBCT scan and done under local anaesthesia, so you feel pressure, not pain.</p>
+        <div class="focus"><span class="chip">Impacted &amp; wisdom teeth</span><span class="chip">Jaw cysts &amp; tumours</span><span class="chip">Facial trauma &amp; fractures</span><span class="chip">Corrective jaw surgery</span><span class="chip">TMJ surgery</span><span class="chip">Biopsy &amp; oral pathology</span></div>
+      </div>
+      <div class="or-grid">
+        <button class="gi tall" type="button" data-tour="surgery" data-idx="0"><img src="img/surgery-lead.jpg" alt="Dr. Sarwer Jamal Biplob operating" loading="lazy"><span>Two hands lead</span></button>
+        <button class="gi tall" type="button" data-tour="surgery" data-idx="1"><img src="img/surgery-assist.jpg" alt="Surgical assistant working alongside the surgeon" loading="lazy"><span>Two hands assist</span></button>
+        <button class="gi" type="button" data-tour="surgery" data-idx="2"><img src="img/cbct-planning.jpg" alt="Treatment room with a 3D CBCT scan on screen during surgery" loading="lazy"><span>3D CBCT planned</span></button>
+        <button class="gi" type="button" data-tour="surgery" data-idx="3"><img src="img/happy-patient.jpg" alt="A smiling patient giving a thumbs up after surgery with Dr. Sarwer Jamal Biplob" loading="lazy" style="object-position:50% 25%"><span>Where health meets happiness</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLINICS -->
+  <section id="clinics">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Our clinics</span>
+        <h2>Two chambers, one standard of care</h2>
+        <p class="lede">Choose the chamber closest to you. Each has its own hotline for appointments.</p>
+        <div><span class="badge-iso">ISO 9001:2015 certified</span></div>
+      </div>
+      <div class="clinics-grid">
+        <article class="clinic" id="clinic-dhaka">
+          <button class="cphoto" type="button" data-tour="dhaka" aria-label="Tour the Dhaka chamber"><img src="img/dhaka-building.jpg" alt="RH Home Center building on Green Road, Dhaka" loading="lazy"><span class="tag">Tour the Dhaka chamber</span></button>
+          <div class="cbody">
+          <div class="clinic-head">
+            <div><span class="eyebrow">Dhaka</span><h3>Green Road Chamber</h3></div>
+            <span class="pill" id="st-dhaka">Checking hours…</span>
+          </div>
+          <dl style="margin:0;display:flex;flex-direction:column;gap:14px">
+            <div class="crow"><dt>Consultation</dt><dd>Saturday to Thursday<br>4:00 pm – 9:00 pm<small>Closed on Fridays</small></dd></div>
+            <div class="crow"><dt>Address</dt><dd>RH Home Center, Room 117 &amp; 118 (1st Floor)<br>Green Road, Dhaka-1215</dd></div>
+            <div class="crow"><dt>Hotline</dt><dd>
+              <div class="hl"><b>01777 515 333</b><span class="acts"><button class="copy" data-copy="01777515333">Copy</button><a class="copy" href="tel:+8801777515333" style="text-decoration:none">Call</a></span></div>
+              <small>Hotline answers 10 am – 11 pm · WhatsApp available</small>
+            </dd></div>
+          </dl>
+          <div class="cta-row">
+            <button class="btn btn-primary" data-clinic="dhaka">Book in Dhaka</button>
+            <a class="btn btn-ghost" href="https://maps.google.com/?q=RH+Home+Center+Green+Road+Dhaka+1215" target="_blank" rel="noopener">Open map</a>
+          </div>
+          </div>
+        </article>
+        <article class="clinic" id="clinic-ctg">
+          <button class="cphoto" type="button" data-tour="ctg" aria-label="Tour the Chattogram chamber"><img src="img/ctg-building.jpg" alt="ODC Dental Center glass front at Rupayan Alif Meem Tower, Chattogram" loading="lazy"><span class="tag">Tour the Chattogram chamber</span></button>
+          <div class="cbody">
+          <div class="clinic-head">
+            <div><span class="eyebrow">Chattogram</span><h3>Chatteshwari Mor Chamber</h3></div>
+            <span class="pill" id="st-ctg">Checking hours…</span>
+          </div>
+          <dl style="margin:0;display:flex;flex-direction:column;gap:14px">
+            <div class="crow"><dt>Consultation</dt><dd>Every 2nd &amp; 4th Friday<br>9:00 am – 6:00 pm<small id="ctgNext"></small></dd></div>
+            <div class="crow"><dt>Address</dt><dd>Rupayan Alif Meem Tower, Chatteshwari Mor, Chattogram<small>At the mor of Paltan Road, next to Battery Goli</small></dd></div>
+            <div class="crow"><dt>Hotline</dt><dd>
+              <div class="hl"><b>01328 99889</b><span class="acts"><button class="copy" data-copy="0132899889">Copy</button><a class="copy" href="tel:0132899889" style="text-decoration:none">Call</a></span></div>
+              <div class="hl"><b>09604 103666</b><span class="acts"><button class="copy" data-copy="09604103666">Copy</button><a class="copy" href="tel:+8809604103666" style="text-decoration:none">Call</a></span></div>
+            </dd></div>
+          </dl>
+          <div class="cta-row">
+            <button class="btn btn-primary" data-clinic="ctg">Book in Chattogram</button>
+            <a class="btn btn-ghost" href="https://maps.google.com/?q=Rupayan+Alif+Meem+Tower+Chatteshwari+Chattogram" target="_blank" rel="noopener">Open map</a>
+          </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INSIDE ODC -->
+  <section id="inside" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Clinic tour · Green Road, Dhaka</span>
+        <h2>Take a look inside</h2>
+        <p class="lede">Every room planned around your comfort and safety. Tap a photo to see it larger.</p>
+      </div>
+      <div class="gal">
+        <button class="gi big" type="button" data-tour="inside" data-idx="3"><img src="img/implant-suite.jpg" alt="Implant surgery suite" loading="lazy"><span>Implant suite</span></button>
+        <button class="gi" type="button" data-tour="inside" data-idx="0"><img src="img/tour-reception.jpg" alt="Reception and ODC Imaging front desk" loading="lazy"><span>Reception</span></button>
+        <button class="gi" type="button" data-tour="inside" data-idx="1"><img src="img/tour-waiting.jpg" alt="Waiting lounge" loading="lazy"><span>Waiting lounge</span></button>
+        <button class="gi" type="button" data-tour="inside" data-idx="2"><img src="img/tour-consultation.jpg" alt="Consultation room" loading="lazy"><span>Consultation</span></button>
+        <button class="gi" type="button" data-tour="inside" data-idx="8"><img src="img/privacy-rooms.jpg" alt="Frosted-glass private treatment rooms" loading="lazy"><span>Private rooms</span></button>
+        <button class="gi wide" type="button" data-tour="inside" data-idx="4"><img src="img/tour-treatment-bays.jpg" alt="Treatment bays" loading="lazy"><span>Treatment bays</span></button>
+        <button class="gi wide" type="button" data-tour="inside" data-idx="5"><img src="img/tour-treatment-room.jpg" alt="Treatment room" loading="lazy"><span>Treatment room</span></button>
+      </div>
+
+      <div class="feat" id="imaging">
+        <div class="shots">
+          <button class="gi" type="button" data-tour="inside" data-idx="6"><img src="img/cbct-machine.jpg" alt="CBCT scanner at ODC Imaging" loading="lazy"><span>ODC Imaging</span></button>
+          <button class="gi" type="button" data-tour="inside" data-idx="7"><img src="img/cbct-planning.jpg" alt="3D CBCT scan displayed in the treatment room" loading="lazy"><span>3D planning</span></button>
+        </div>
+        <div class="txt">
+          <span class="eyebrow">Maxillofacial imaging center</span>
+          <h3>See more. <em>Plan better.</em></h3>
+          <p class="lede">In-house dental X-ray and 3D CBCT imaging, right next to your treatment. No running to another lab: your scan is ready when your surgeon is.</p>
+          <div class="focus"><span class="chip">3D intraoral scanning</span><span class="chip">CBCT imaging</span><span class="chip">Guided implant surgery</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POSTERS -->
+  <section id="posters" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">From our page</span>
+        <h2>Latest from ODC</h2>
+        <p class="lede">Our recent posts on surgery, implants, imaging and jaw-joint care. Swipe to see more.</p>
+      </div>
+      <div class="posters" id="posterRow"></div>
+    </div>
+  </section>
+
+  <!-- KIDS -->
+  <section id="kids" class="kids">
+    <div class="wrap kids-grid">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <span class="eyebrow">ODC Kids</span>
+        <h2>A calm, colourful clinic built for children</h2>
+        <p>Our pediatric dentistry team cares for every child, including children with special healthcare needs. We take time to build trust so the first visit becomes a good memory.</p>
+        <div><button class="btn btn-primary" data-book="child">Book a child's visit</button></div>
+      </div>
+      <ul>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>Checkups, fillings, preventive and emergency care</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>Specialised treatment for children with special needs</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>Safe, monitored sedation for anxious children</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg>Experienced pediatric dental specialists</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section id="visit">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="eyebrow">Your visit</span>
+        <h2>What happens when you come to ODC</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">STEP 1</span><h3>Book</h3><p>Send a request below, call, or message us on WhatsApp. We confirm a time with you.</p></div>
+        <div class="step"><span class="n">STEP 2</span><h3>Examine</h3><p>A specialist examines you. If needed, X-rays or a 3D CBCT scan are taken the same day.</p></div>
+        <div class="step"><span class="n">STEP 3</span><h3>Plan</h3><p>We explain the diagnosis, your options, the number of visits and the cost before starting.</p></div>
+        <div class="step"><span class="n">STEP 4</span><h3>Treat &amp; follow up</h3><p>Treatment goes ahead at your pace, with review visits to make sure it's healing well.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews" style="padding-top:0">
+    <div class="wrap">
+      <div class="reviews">
+        <div style="display:flex;flex-direction:column;gap:16px">
+          <span class="eyebrow">Patient reviews</span>
+          <div class="stars" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>
+          </div>
+          <h2>Read what our patients say on Google</h2>
+          <p class="lede">Every review on our Google profile is written by a real ODC Dental Center patient. Read them before your visit, and share your own experience afterwards.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://share.google/1zT9ncKPNJYyHNp4T" target="_blank" rel="noopener">Read our Google reviews</a>
+            <a class="btn btn-ghost" href="https://share.google/1zT9ncKPNJYyHNp4T" target="_blank" rel="noopener">Write a review</a>
+          </div>
+        </div>
+        <ul class="rv-points">
+          <li>Reviews open on Google in a new tab</li>
+          <li>Treated with us? Your review helps other patients choose with confidence</li>
+          <li>Questions about a review? Call 01777 515 333</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOK -->
+  <section id="book" style="background:var(--surface);border-block:1px solid var(--line)">
+    <div class="wrap book-grid">
+      <div>
+        <span class="eyebrow">Appointments</span>
+        <h2 style="margin-top:12px">Book a visit</h2>
+        <p class="lede" style="margin-top:12px">Choose your chamber, fill in the form and send it to us on WhatsApp, or call that chamber's hotline. We'll confirm your time.</p>
+        <div class="contact-list">
+          <div class="ci"><div><small>Dhaka hotline · 10 am – 11 pm</small><b>01777 515 333</b></div><button class="copy" data-copy="01777515333">Copy</button></div>
+          <div class="ci"><div><small>Chattogram hotline</small><b>01328 99889 · 09604 103666</b></div><button class="copy" data-copy="09604103666">Copy</button></div>
+          <div class="ci"><div><small>Email</small><b>contact@odchealthcares.com</b></div><button class="copy" data-copy="contact@odchealthcares.com">Copy</button></div>
+        </div>
+        <p class="note" style="margin-top:16px">For severe swelling, uncontrolled bleeding or a facial injury, call us directly. If you have difficulty breathing or swallowing, go to the nearest hospital emergency.</p>
+      </div>
+
+      <form class="card" id="bookForm" novalidate>
+        <label>Full name<input id="fName" name="name" autocomplete="name" placeholder="e.g. Rahima Akter"><span class="err" id="eName"></span></label>
+        <label>Phone<input id="fPhone" name="phone" type="tel" autocomplete="tel" placeholder="01XXX-XXXXXX"><span class="err" id="ePhone"></span></label>
+        <label class="full">Reason for visit
+          <select id="fReason" name="reason"></select>
+        </label>
+        <div class="full" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-weight:600;font-size:.88rem">Chamber</span>
+          <div class="slots" role="radiogroup" aria-label="Chamber">
+            <label><input type="radio" name="clinic" id="cDhaka" value="dhaka" checked><span>Dhaka · Green Road</span></label>
+            <label><input type="radio" name="clinic" id="cCtg" value="ctg"><span>Chattogram · Chatteshwari Mor</span></label>
+          </div>
+        </div>
+        <label id="dateWrap">Preferred date<input id="fDate" name="date" type="date"><span class="err" id="eDate"></span></label>
+        <div id="ctgDatesWrap" class="full" style="display:flex;flex-direction:column;gap:6px" hidden>
+          <span style="font-weight:600;font-size:.88rem">Choose a Friday session</span>
+          <div class="slots" id="ctgDates" role="radiogroup" aria-label="Chattogram session date"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-weight:600;font-size:.88rem">Preferred time</span>
+          <div class="slots" id="slotBox" role="radiogroup" aria-label="Preferred time"></div>
+        </div>
+        <label class="full" style="flex-direction:row;align-items:center;gap:10px;font-weight:500"><input id="fChild" type="checkbox" style="width:18px;height:18px">The patient is a child</label>
+        <label class="full">Anything we should know <span class="opt">(optional)</span><textarea id="fNotes" name="notes" placeholder="e.g. pain on the lower right for 3 days"></textarea></label>
+        <div class="full"><button class="btn btn-primary" type="submit">Prepare my request</button></div>
+        <div class="confirm" id="confirm" hidden>
+          <h3 style="font-family:var(--f-display);font-weight:700">Your request is ready to send</h3>
+          <div class="sum" id="sum"></div>
+          <div class="cta-row">
+            <a class="btn btn-primary" id="waSend" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+            <button class="btn btn-ghost" type="button" id="copySum">Copy text</button>
+            <button class="btn btn-ghost" type="button" id="editReq">Edit</button>
+          </div>
+          <p class="note" id="confirmNote">Your request isn't booked until you send it and we reply to confirm.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head"><span class="eyebrow">Questions</span><h2>Frequently asked questions</h2></div>
+      <div class="faq" id="faqList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:var(--ink)">ODC Dental Center</b> · ISO 9001:2015 certified<br>Dhaka: RH Home Center, Green Road · Hotline 01777 515 333<br>Chattogram: Rupayan Alif Meem Tower, Chatteshwari Mor · Hotline 01328 99889, 09604 103666</div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="https://www.facebook.com/dr.sarwerbiplob" target="_blank" rel="noopener">Facebook</a>
+      <a href="https://www.youtube.com/@sarwerbiplob" target="_blank" rel="noopener">YouTube</a>
+      <a href="#clinics">Clinics</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div>© 2026 ODC Dental Center</div>
+  </div>
+</footer>
+
+<a class="fab" href="https://wa.me/8801777515333" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>
+</a>
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Clinic tour">
+  <button class="lbtn x" id="lbX" aria-label="Close">×</button>
+  <button class="lbtn pv" id="lbP" aria-label="Previous photo">‹</button>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+  <span class="cnt" id="lbN"></span>
+  <button class="lbtn nx" id="lbN2" aria-label="Next photo">›</button>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+
+/* ---------- static text translations (EN → BN) ---------- */
+const BN={
+"Inside ODC":"ODC-র ভেতরে","Our implant surgery suite":"আমাদের ইমপ্লান্ট সার্জারি স্যুট","Dedicated surgical unit, digital scanning and a sterile workflow, all under one roof.":"আলাদা সার্জিক্যাল ইউনিট, ডিজিটাল স্ক্যানিং ও জীবাণুমুক্ত কর্মপ্রবাহ, সব এক ছাদের নিচে।",
+"Oral & maxillofacial surgery":"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি","Four hands.":"চার হাত,","One goal.":"এক লক্ষ্য।",
+"Every safe outcome is built by a team: one steady rhythm between surgeon and assistant, from incision to closure. Each surgery is planned on a 3D CBCT scan and done under local anaesthesia, so you feel pressure, not pain.":"প্রতিটি নিরাপদ ফলাফলের পেছনে থাকে একটি দল: শুরু থেকে সেলাই পর্যন্ত সার্জন ও সহকারীর একই ছন্দ। প্রতিটি সার্জারির পরিকল্পনা হয় থ্রিডি CBCT স্ক্যানে, আর করা হয় লোকাল অ্যানেস্থেশিয়ায়, তাই চাপ অনুভব করবেন, ব্যথা নয়।",
+"Impacted & wisdom teeth":"আটকে থাকা ও আক্কেল দাঁত","Jaw cysts & tumours":"চোয়ালের সিস্ট ও টিউমার","Facial trauma & fractures":"মুখের আঘাত ও হাড় ভাঙা","Corrective jaw surgery":"চোয়াল সংশোধনী সার্জারি","TMJ surgery":"TMJ সার্জারি","Biopsy & oral pathology":"বায়োপসি ও ওরাল প্যাথলজি",
+"Two hands lead":"দুই হাত নেতৃত্ব দেয়","Two hands assist":"দুই হাত সহায়তা করে","3D CBCT planned":"থ্রিডি CBCT পরিকল্পিত","Where health meets happiness":"যেখানে স্বাস্থ্য মেলে আনন্দের সাথে",
+"Clinic tour · Green Road, Dhaka":"ক্লিনিক ট্যুর · গ্রিন রোড, ঢাকা","Take a look inside":"ভেতরটা ঘুরে দেখুন","Every room planned around your comfort and safety. Tap a photo to see it larger.":"প্রতিটি রুম সাজানো আপনার আরাম ও নিরাপত্তার কথা ভেবে। বড় করে দেখতে ছবিতে ট্যাপ করুন।",
+"Implant suite":"ইমপ্লান্ট স্যুট","Reception":"রিসেপশন","Waiting lounge":"ওয়েটিং লাউঞ্জ","Consultation":"কনসালটেশন","Private rooms":"আলাদা রুম","Treatment bays":"ট্রিটমেন্ট বে","Treatment room":"ট্রিটমেন্ট রুম","ODC Imaging":"ODC ইমেজিং","3D planning":"থ্রিডি পরিকল্পনা",
+"Maxillofacial imaging center":"ম্যাক্সিলোফেসিয়াল ইমেজিং সেন্টার","See more.":"আরও দেখুন,","Plan better.":"ভালো পরিকল্পনা করুন।",
+"In-house dental X-ray and 3D CBCT imaging, right next to your treatment. No running to another lab: your scan is ready when your surgeon is.":"চিকিৎসার পাশেই নিজস্ব ডেন্টাল এক্স-রে ও থ্রিডি CBCT ইমেজিং। অন্য ল্যাবে দৌড়াতে হবে না: সার্জন প্রস্তুত হওয়ার আগেই আপনার স্ক্যান তৈরি।",
+"3D intraoral scanning":"থ্রিডি ইন্ট্রাওরাল স্ক্যানিং","CBCT imaging":"CBCT ইমেজিং","Guided implant surgery":"গাইডেড ইমপ্লান্ট সার্জারি",
+"From our page":"আমাদের পেজ থেকে","Latest from ODC":"ODC-র সাম্প্রতিক পোস্ট","Our recent posts on surgery, implants, imaging and jaw-joint care. Swipe to see more.":"সার্জারি, ইমপ্লান্ট, ইমেজিং ও চোয়ালের জয়েন্টের চিকিৎসা নিয়ে আমাদের সাম্প্রতিক পোস্ট। আরও দেখতে সোয়াইপ করুন।",
+"ODC Dental Center":"ODC ডেন্টাল সেন্টার","Dhaka · Chattogram":"ঢাকা · চট্টগ্রাম","Services":"সেবাসমূহ","Doctor":"ডাক্তার","Clinics":"ক্লিনিক","Reviews":"রিভিউ","ODC Kids":"ODC কিডস","Your visit":"আপনার ভিজিট","FAQ":"প্রশ্নোত্তর","Book a visit":"অ্যাপয়েন্টমেন্ট নিন",
+"Oral & Maxillofacial Surgery · Dhaka & Chattogram":"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি · ঢাকা ও চট্টগ্রাম",
+"Specialist care for your teeth, jaw and mouth,":"দাঁত, চোয়াল ও মুখের বিশেষজ্ঞ চিকিৎসা,","under one roof.":"এক ছাদের নিচে।",
+"From a routine filling to jaw-joint treatment, implants and oral surgery, ODC brings specialist consultation, imaging and treatment together at our chambers on Green Road, Dhaka and Chatteshwari Mor, Chattogram.":"সাধারণ ফিলিং থেকে চোয়ালের জয়েন্টের চিকিৎসা, ডেন্টাল ইমপ্লান্ট ও ওরাল সার্জারি — বিশেষজ্ঞ পরামর্শ, ইমেজিং ও চিকিৎসা সবই পাবেন ঢাকার গ্রিন রোড এবং চট্টগ্রামের চট্টেশ্বরী মোড়ে আমাদের চেম্বারে।",
+"Book an appointment":"অ্যাপয়েন্টমেন্ট নিন","WhatsApp us":"WhatsApp-এ মেসেজ দিন","CBCT · Univ. of Minnesota":"CBCT · ইউনিভার্সিটি অব মিনেসোটা",
+"Our treatment room":"আমাদের ট্রিটমেন্ট রুম","Modern dental chair, sterile setup and digital equipment in every procedure.":"প্রতিটি চিকিৎসায় আধুনিক ডেন্টাল চেয়ার, জীবাণুমুক্ত ব্যবস্থা ও ডিজিটাল যন্ত্রপাতি।","Upper arch · FDI tooth numbers · tap a tooth":"উপরের পাটি · FDI দাঁতের নম্বর · যেকোনো দাঁতে ট্যাপ করুন",
+"Find the right care":"সঠিক চিকিৎসা খুঁজুন","What brings you in today?":"আজ কী সমস্যা নিয়ে এসেছেন?",
+"Choose what you're noticing. We'll show which service fits and what to expect at your first visit.":"আপনার সমস্যাটি বেছে নিন। কোন সেবা আপনার জন্য উপযুক্ত এবং প্রথম ভিজিটে কী হবে, তা আমরা দেখিয়ে দেব।",
+"Certified dental clinic in Bangladesh":"বাংলাদেশে সার্টিফায়েড ডেন্টাল ক্লিনিক","Two chambers":"দুটি চেম্বার","Green Road, Dhaka · Chatteshwari Mor, Chattogram":"গ্রিন রোড, ঢাকা · চট্টেশ্বরী মোড়, চট্টগ্রাম",
+"3D imaging":"থ্রিডি ইমেজিং","CBCT scans planned and read in-house":"CBCT স্ক্যান আমাদের নিজস্ব তত্ত্বাবধানে","Jaw & facial pain":"চোয়াল ও মুখের ব্যথা","Dedicated TMJ and orofacial pain care":"TMJ ও মুখমণ্ডলের ব্যথার বিশেষায়িত চিকিৎসা",
+"Everything from a checkup to jaw surgery":"চেকআপ থেকে চোয়ালের সার্জারি, সব এক জায়গায়","Tap any service to see what it treats and what happens at the visit.":"যেকোনো সেবায় ট্যাপ করে দেখুন এটি কোন সমস্যার চিকিৎসা করে এবং ভিজিটে কী হয়।",
+"No service matches that search. Try \"pain\", \"implant\" or \"child\", or ask us on WhatsApp.":"এই নামে কোনো সেবা পাওয়া যায়নি। \"ব্যথা\", \"ইমপ্লান্ট\" বা \"শিশু\" লিখে দেখুন, অথবা WhatsApp-এ জিজ্ঞেস করুন।",
+"ORAL & MAXILLOFACIAL SURGEON":"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জন","BMDC REG. NO. 5379":"বিএমডিসি রেজি. নং ৫৩৭৯","Your specialist":"আপনার বিশেষজ্ঞ","Dr. Sarwer Jamal Biplob":"ডা. সারোয়ার জামাল বিপ্লব","BMDC Reg. No. 5379":"বিএমডিসি রেজি. নং ৫৩৭৯",
+"Oral & maxillofacial surgeon with focused training in jaw-joint disorders, orofacial pain, implant surgery, oral medicine and 3D dental imaging. Sees patients at both ODC chambers in Dhaka and Chattogram.":"চোয়ালের জয়েন্টের সমস্যা, মুখমণ্ডলের ব্যথা, ইমপ্লান্ট সার্জারি, ওরাল মেডিসিন ও থ্রিডি ডেন্টাল ইমেজিংয়ে বিশেষ প্রশিক্ষণপ্রাপ্ত ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জন। ঢাকা ও চট্টগ্রাম, দুই চেম্বারেই রোগী দেখেন।",
+"Medical Officer, Faculty of Dentistry":"মেডিকেল অফিসার, ডেন্টিস্ট্রি অনুষদ","Dept. of Oral & Maxillofacial Surgery, Bangladesh Medical University":"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি বিভাগ, বাংলাদেশ মেডিকেল বিশ্ববিদ্যালয়",
+"Director":"পরিচালক","International training":"আন্তর্জাতিক প্রশিক্ষণ","University of Minnesota, USA":"ইউনিভার্সিটি অব মিনেসোটা, যুক্তরাষ্ট্র","University of Kentucky, USA":"ইউনিভার্সিটি অব কেন্টাকি, যুক্তরাষ্ট্র","RCPS, United Kingdom":"আরসিপিএস, যুক্তরাজ্য",
+"Fellowship (FTMJF)":"ফেলোশিপ (FTMJF)","Implant certification":"ইমপ্লান্ট সার্টিফিকেশন","USA · Korea · Malaysia":"যুক্তরাষ্ট্র · কোরিয়া · মালয়েশিয়া",
+"Maxillofacial surgery":"ম্যাক্সিলোফেসিয়াল সার্জারি","Oral medicine":"ওরাল মেডিসিন","Implant":"ইমপ্লান্ট","Digital dentistry":"ডিজিটাল ডেন্টিস্ট্রি","Orofacial pain":"মুখমণ্ডলের ব্যথা",
+"Key Opinion Leader, Dentsply Sirona Bangladesh · International guest speaker":"কি ওপিনিয়ন লিডার, ডেন্টসপ্লাই সিরোনা বাংলাদেশ · আন্তর্জাতিক অতিথি বক্তা",
+"Our clinics":"আমাদের ক্লিনিক","Two chambers, one standard of care":"দুটি চেম্বার, একই মানের চিকিৎসা","Choose the chamber closest to you. Each has its own hotline for appointments.":"আপনার কাছের চেম্বারটি বেছে নিন। অ্যাপয়েন্টমেন্টের জন্য প্রতিটির আলাদা হটলাইন আছে।",
+"ISO 9001:2015 certified":"ISO 9001:2015 সার্টিফায়েড","Tour the Dhaka chamber":"ঢাকা চেম্বার ঘুরে দেখুন","Dhaka":"ঢাকা","Green Road Chamber":"গ্রিন রোড চেম্বার","Checking hours…":"সময় দেখা হচ্ছে…",
+"Consultation":"রোগী দেখার সময়","Saturday to Thursday":"শনিবার থেকে বৃহস্পতিবার","4:00 pm – 9:00 pm":"বিকেল ৪টা – রাত ৯টা","Closed on Fridays":"শুক্রবার বন্ধ","Address":"ঠিকানা",
+"RH Home Center, Room 117 & 118 (1st Floor)":"আরএইচ হোম সেন্টার, রুম ১১৭ ও ১১৮ (১ম তলা)","Green Road, Dhaka-1215":"গ্রিন রোড, ঢাকা-১২১৫","Hotline":"হটলাইন","Copy":"কপি","Call":"কল",
+"Hotline answers 10 am – 11 pm · WhatsApp available":"হটলাইন খোলা সকাল ১০টা – রাত ১১টা · WhatsApp-ও আছে","Book in Dhaka":"ঢাকায় বুক করুন","Open map":"ম্যাপ দেখুন",
+"Tour the Chattogram chamber":"চট্টগ্রাম চেম্বার ঘুরে দেখুন","Chattogram":"চট্টগ্রাম","Chatteshwari Mor Chamber":"চট্টেশ্বরী মোড় চেম্বার","Every 2nd & 4th Friday":"প্রতি মাসের ২য় ও ৪র্থ শুক্রবার","9:00 am – 6:00 pm":"সকাল ৯টা – সন্ধ্যা ৬টা",
+"Rupayan Alif Meem Tower, Chatteshwari Mor, Chattogram":"রূপায়ন আলিফ মীম টাওয়ার, চট্টেশ্বরী মোড়, চট্টগ্রাম","At the mor of Paltan Road, next to Battery Goli":"পল্টন রোডের মোড়ে, ব্যাটারি গলির পাশে","Book in Chattogram":"চট্টগ্রামে বুক করুন",
+"A calm, colourful clinic built for children":"শিশুদের জন্য শান্ত, রঙিন একটি ক্লিনিক",
+"Our pediatric dentistry team cares for every child, including children with special healthcare needs. We take time to build trust so the first visit becomes a good memory.":"আমাদের শিশু দন্তচিকিৎসা টিম প্রতিটি শিশুর যত্ন নেয়, বিশেষ চাহিদাসম্পন্ন শিশুসহ। আমরা সময় নিয়ে শিশুর আস্থা অর্জন করি, যাতে প্রথম ভিজিটটি একটি ভালো স্মৃতি হয়ে থাকে।",
+"Book a child's visit":"শিশুর অ্যাপয়েন্টমেন্ট নিন","Checkups, fillings, preventive and emergency care":"চেকআপ, ফিলিং, প্রতিরোধমূলক ও জরুরি চিকিৎসা","Specialised treatment for children with special needs":"বিশেষ চাহিদাসম্পন্ন শিশুদের বিশেষায়িত চিকিৎসা","Safe, monitored sedation for anxious children":"ভীত শিশুদের জন্য নিরাপদ, পর্যবেক্ষণসহ সিডেশন","Experienced pediatric dental specialists":"অভিজ্ঞ শিশু দন্ত বিশেষজ্ঞ",
+"What happens when you come to ODC":"ODC-তে এলে কী কী হয়","STEP 1":"ধাপ ১","STEP 2":"ধাপ ২","STEP 3":"ধাপ ৩","STEP 4":"ধাপ ৪","Book":"বুকিং","Examine":"পরীক্ষা","Plan":"পরিকল্পনা","Treat & follow up":"চিকিৎসা ও ফলো-আপ",
+"Send a request below, call, or message us on WhatsApp. We confirm a time with you.":"নিচের ফর্ম পূরণ করুন, কল করুন বা WhatsApp-এ মেসেজ দিন। আমরা আপনার সাথে সময় নিশ্চিত করব।",
+"A specialist examines you. If needed, X-rays or a 3D CBCT scan are taken the same day.":"বিশেষজ্ঞ আপনাকে পরীক্ষা করবেন। প্রয়োজন হলে একই দিনে এক্স-রে বা থ্রিডি CBCT স্ক্যান করা হয়।",
+"We explain the diagnosis, your options, the number of visits and the cost before starting.":"চিকিৎসা শুরুর আগে রোগনির্ণয়, আপনার বিকল্প, কতবার আসতে হবে এবং খরচ, সব বুঝিয়ে বলা হয়।",
+"Treatment goes ahead at your pace, with review visits to make sure it's healing well.":"আপনার সুবিধামতো চিকিৎসা চলে, আর ঠিকমতো সেরে উঠছে কিনা দেখতে ফলো-আপ ভিজিট থাকে।",
+"Patient reviews":"রোগীদের রিভিউ","Read what our patients say on Google":"Google-এ আমাদের রোগীদের মতামত পড়ুন",
+"Every review on our Google profile is written by a real ODC Dental Center patient. Read them before your visit, and share your own experience afterwards.":"আমাদের Google প্রোফাইলের প্রতিটি রিভিউ ODC ডেন্টাল সেন্টারের প্রকৃত রোগীদের লেখা। ভিজিটের আগে পড়ে নিন, আর পরে আপনার অভিজ্ঞতাও শেয়ার করুন।",
+"Read our Google reviews":"Google রিভিউ পড়ুন","Write a review":"রিভিউ লিখুন","Reviews open on Google in a new tab":"রিভিউগুলো নতুন ট্যাবে Google-এ খুলবে",
+"Treated with us? Your review helps other patients choose with confidence":"আমাদের কাছে চিকিৎসা নিয়েছেন? আপনার রিভিউ অন্য রোগীদের সঠিক সিদ্ধান্ত নিতে সাহায্য করে","Questions about a review? Call 01777 515 333":"রিভিউ নিয়ে কোনো প্রশ্ন? কল করুন 01777 515 333",
+"Appointments":"অ্যাপয়েন্টমেন্ট","Choose your chamber, fill in the form and send it to us on WhatsApp, or call that chamber's hotline. We'll confirm your time.":"চেম্বার বেছে নিন, ফর্ম পূরণ করে WhatsApp-এ পাঠান, অথবা সেই চেম্বারের হটলাইনে কল করুন। আমরা আপনার সময় নিশ্চিত করব।",
+"Dhaka hotline · 10 am – 11 pm":"ঢাকা হটলাইন · সকাল ১০টা – রাত ১১টা","Chattogram hotline":"চট্টগ্রাম হটলাইন","Email":"ইমেইল",
+"For severe swelling, uncontrolled bleeding or a facial injury, call us directly. If you have difficulty breathing or swallowing, go to the nearest hospital emergency.":"মুখ খুব ফুলে গেলে, রক্তপাত বন্ধ না হলে বা মুখে আঘাত পেলে সরাসরি আমাদের কল করুন। শ্বাস নিতে বা গিলতে কষ্ট হলে নিকটস্থ হাসপাতালের জরুরি বিভাগে যান।",
+"Full name":"পূর্ণ নাম","Phone":"মোবাইল নম্বর","Reason for visit":"কী সমস্যার জন্য আসছেন","Chamber":"চেম্বার","Dhaka · Green Road":"ঢাকা · গ্রিন রোড","Chattogram · Chatteshwari Mor":"চট্টগ্রাম · চট্টেশ্বরী মোড়",
+"Preferred date":"পছন্দের তারিখ","Choose a Friday session":"একটি শুক্রবার বেছে নিন","Preferred time":"পছন্দের সময়","The patient is a child":"রোগী একজন শিশু","Anything we should know":"আমাদের আর কিছু জানাতে চান?","(optional)":"(ঐচ্ছিক)",
+"Prepare my request":"অনুরোধ তৈরি করুন","Your request is ready to send":"আপনার অনুরোধ পাঠানোর জন্য প্রস্তুত","Send on WhatsApp":"WhatsApp-এ পাঠান","Copy text":"লেখা কপি করুন","Edit":"সম্পাদনা",
+"Questions":"প্রশ্ন","Frequently asked questions":"সাধারণ প্রশ্নোত্তর","· ISO 9001:2015 certified":"· ISO 9001:2015 সার্টিফায়েড",
+"Dhaka: RH Home Center, Green Road · Hotline 01777 515 333":"ঢাকা: আরএইচ হোম সেন্টার, গ্রিন রোড · হটলাইন 01777 515 333",
+"Chattogram: Rupayan Alif Meem Tower, Chatteshwari Mor · Hotline 01328 99889, 09604 103666":"চট্টগ্রাম: রূপায়ন আলিফ মীম টাওয়ার, চট্টেশ্বরী মোড় · হটলাইন 01328 99889, 09604 103666",
+"© 2026 ODC Dental Center":"© ২০২৬ ODC ডেন্টাল সেন্টার",
+"Search, e.g. wisdom tooth":"খুঁজুন, যেমন: আক্কেল দাঁত","e.g. Rahima Akter":"যেমন: রহিমা আক্তার","e.g. pain on the lower right for 3 days":"যেমন: ৩ দিন ধরে নিচের ডান পাশে ব্যথা"
+};
+const norm=t=>t.replace(/\s+/g," ").trim();
+const STATIC=[];
+(function collect(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;if(!p||p.closest("script,style"))return NodeFilter.FILTER_REJECT;return BN[norm(n.nodeValue)]?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP}});
+  let n;while((n=w.nextNode())){const v=n.nodeValue,lead=v.match(/^\s*/)[0],trail=v.match(/\s*$/)[0];STATIC.push({n,en:v,bn:lead+BN[norm(v)]+trail})}
+  document.querySelectorAll("[placeholder]").forEach(el=>{const en=el.getAttribute("placeholder");if(BN[en])STATIC.push({el,attr:"placeholder",en,bn:BN[en]})});
+})();
+
+/* ---------- data ---------- */
+const CATS=[["all","All","সব"],["surgery","Surgery","সার্জারি"],["jaw","Jaw & oral medicine","চোয়াল ও ওরাল মেডিসিন"],["restore","Restore teeth","দাঁত পুনর্গঠন"],["align","Straighten","দাঁত সোজা করা"],["kids","Children","শিশু"]];
+const SERVICES=[
+ {id:"omfs",cat:"surgery",name:"Oral & Maxillofacial Surgery",short:"Surgery of the mouth, jaws and face.",treats:"Cysts, tumours, jaw fractures, impacted teeth, biopsies.",expect:"Consultation and imaging first, then a written plan. Many procedures are done under local anaesthesia."},
+ {id:"ext",cat:"surgery",name:"Extraction & Wisdom Teeth",short:"Gentle removal of damaged or impacted teeth.",treats:"Broken teeth, painful or impacted wisdom teeth, crowding.",expect:"An X-ray or CBCT shows nerve position. Most extractions take under an hour."},
+ {id:"trauma",cat:"surgery",name:"Dental & Facial Trauma",short:"Urgent care for knocked-out teeth and facial injuries.",treats:"Avulsed or broken teeth, cuts inside the mouth, jaw fractures.",expect:"Call your chamber's hotline immediately. A knocked-out tooth has the best chance if replanted within an hour."},
+ {id:"ortho-surg",cat:"surgery",name:"Orthognathic (Jaw) Surgery",short:"Corrective surgery for jaw position and bite.",treats:"Under- or overbite, facial asymmetry, jaw-related breathing or chewing problems.",expect:"Planned with an orthodontist using 3D imaging. Braces usually come before and after surgery."},
+ {id:"implant",cat:"surgery",name:"Dental Implants",short:"Fixed, natural-looking replacement for missing teeth.",treats:"Single or multiple missing teeth, loose dentures.",expect:"A CBCT scan checks bone volume. The implant heals for 2–4 months before the final crown."},
+ {id:"tmj",cat:"jaw",name:"TMJ & Orofacial Pain",short:"Diagnosis and treatment of jaw-joint and facial pain.",treats:"Jaw clicking or locking, pain on chewing, jaw dislocation, headaches, facial pain.",expect:"A detailed history and joint examination, with imaging if needed. Most patients improve without surgery."},
+ {id:"ulcer",cat:"jaw",name:"Oral Ulcers & Mucosal Disease",short:"Specialist care for mouth ulcers and patches.",treats:"Recurrent or non-healing ulcers, white or red patches, lichen planus, burning mouth.",expect:"Examination, and a small biopsy when needed for a clear diagnosis."},
+ {id:"cancer",cat:"jaw",name:"Oral Cancer Screening",short:"Early checks that can save lives.",treats:"Long-standing ulcers, patches, lumps; high-risk habits like betel quid or smoking.",expect:"A 10-minute visual and touch examination. Suspicious areas are biopsied."},
+ {id:"saliva",cat:"jaw",name:"Salivary Gland Care",short:"Treatment for swelling and dry mouth.",treats:"Gland swelling, salivary stones, dry mouth, lumps under the jaw.",expect:"Examination with imaging. Stones and some lumps can be treated surgically."},
+ {id:"rct",cat:"restore",name:"Root Canal Treatment",short:"Save an infected tooth instead of removing it.",treats:"Severe toothache, sensitivity that lingers, abscess, deep decay.",expect:"Usually 1–3 visits under local anaesthesia, followed by a crown to protect the tooth."},
+ {id:"crown",cat:"restore",name:"Crowns & Bridges",short:"Strengthen weak teeth and fill gaps.",treats:"Cracked or heavily filled teeth, teeth after root canal, one or two missing teeth.",expect:"Tooth preparation and a scan or impression, then the crown is fitted at the next visit."},
+ {id:"denture",cat:"restore",name:"Dentures",short:"Custom removable teeth for comfort and confidence.",treats:"Several or all teeth missing.",expect:"Around 4–5 short visits for impressions, bite records, try-in and fitting."},
+ {id:"fullmouth",cat:"restore",name:"Full-Mouth Rehabilitation",short:"Rebuilding the whole mouth in one plan.",treats:"Many worn, broken or missing teeth, collapsed bite.",expect:"Detailed records and a staged plan combining implants, crowns and other care."},
+ {id:"braces",cat:"align",name:"Braces",short:"Fixed orthodontics for straighter teeth.",treats:"Crowding, spacing, crossbite, protruding teeth.",expect:"Records and a plan first, then monthly adjustments. Treatment usually lasts 12–24 months."},
+ {id:"aligners",cat:"align",name:"Clear Aligners",short:"Nearly invisible removable trays.",treats:"Mild to moderate crowding and spacing in adults and teens.",expect:"A digital scan plans each stage. Aligners are worn about 22 hours a day."},
+ {id:"pedo",cat:"kids",name:"Pediatric Dentistry",short:"Gentle care for children of all ages.",treats:"Decay, early checkups, fluoride and sealants, dental injuries.",expect:"Short, friendly visits. Sedation is available when needed."},
+ {id:"special",cat:"kids",name:"Special Needs Dentistry",short:"Adapted care for children with special healthcare needs.",treats:"Children who need extra time, support or sedation for dental care.",expect:"Tell us about your child's needs when booking so we can plan the visit."}
+];
+const SERVICES_BN={
+ omfs:["ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি","মুখ, চোয়াল ও মুখমণ্ডলের সার্জারি।","সিস্ট, টিউমার, চোয়ালের হাড় ভাঙা, আটকে থাকা দাঁত, বায়োপসি।","প্রথমে পরামর্শ ও ইমেজিং, তারপর লিখিত চিকিৎসা পরিকল্পনা। বেশিরভাগ প্রসিডিউর লোকাল অ্যানেস্থেসিয়ায় করা হয়।"],
+ ext:["দাঁত তোলা ও আক্কেল দাঁত","ক্ষতিগ্রস্ত বা আটকে থাকা দাঁত যত্নের সাথে তোলা।","ভাঙা দাঁত, ব্যথাযুক্ত বা আটকে থাকা আক্কেল দাঁত, দাঁতের ভিড়।","এক্স-রে বা CBCT দিয়ে স্নায়ুর অবস্থান দেখা হয়। বেশিরভাগ দাঁত তুলতে এক ঘণ্টার কম সময় লাগে।"],
+ trauma:["দাঁত ও মুখের আঘাত","দাঁত পড়ে গেলে বা মুখে আঘাত পেলে জরুরি চিকিৎসা।","পড়ে যাওয়া বা ভাঙা দাঁত, মুখের ভেতরে কাটা, চোয়ালের হাড় ভাঙা।","সঙ্গে সঙ্গে আপনার চেম্বারের হটলাইনে কল করুন। পড়ে যাওয়া দাঁত এক ঘণ্টার মধ্যে বসানো গেলে টিকে যাওয়ার সম্ভাবনা সবচেয়ে বেশি।"],
+ "ortho-surg":["অর্থোগন্যাথিক (চোয়াল) সার্জারি","চোয়ালের অবস্থান ও কামড় ঠিক করার সার্জারি।","নিচের বা উপরের চোয়াল এগিয়ে-পিছিয়ে থাকা, মুখের অসামঞ্জস্য, চোয়ালজনিত শ্বাস বা চিবানোর সমস্যা।","থ্রিডি ইমেজিং দিয়ে অর্থোডন্টিস্টের সাথে মিলে পরিকল্পনা করা হয়। সাধারণত সার্জারির আগে ও পরে ব্রেস লাগে।"],
+ implant:["ডেন্টাল ইমপ্লান্ট","হারানো দাঁতের স্থায়ী ও প্রাকৃতিক সমাধান।","এক বা একাধিক দাঁত না থাকা, ঢিলা ডেনচার।","CBCT স্ক্যানে হাড়ের পরিমাণ দেখা হয়। চূড়ান্ত ক্রাউন বসানোর আগে ইমপ্লান্ট ২–৪ মাস সেরে ওঠে।"],
+ tmj:["TMJ ও মুখমণ্ডলের ব্যথা","চোয়ালের জয়েন্ট ও মুখের ব্যথার রোগনির্ণয় ও চিকিৎসা।","চোয়ালে শব্দ হওয়া বা আটকে যাওয়া, চিবাতে ব্যথা, চোয়াল সরে যাওয়া, মাথাব্যথা, মুখে ব্যথা।","বিস্তারিত ইতিহাস ও জয়েন্ট পরীক্ষা, প্রয়োজনে ইমেজিং। বেশিরভাগ রোগী সার্জারি ছাড়াই ভালো হয়ে যান।"],
+ ulcer:["মুখের ঘা ও মিউকোসার রোগ","মুখের ঘা ও দাগের বিশেষজ্ঞ চিকিৎসা।","বারবার হওয়া বা না সারা ঘা, সাদা বা লাল দাগ, লাইকেন প্ল্যানাস, মুখে জ্বালাপোড়া।","পরীক্ষা, এবং নিশ্চিত রোগনির্ণয়ের জন্য প্রয়োজনে ছোট বায়োপসি।"],
+ cancer:["ওরাল ক্যান্সার স্ক্রিনিং","প্রাথমিক পরীক্ষা জীবন বাঁচাতে পারে।","দীর্ঘদিনের ঘা, দাগ বা চাকা; পান-জর্দা বা ধূমপানের মতো ঝুঁকিপূর্ণ অভ্যাস।","১০ মিনিটের দেখে ও স্পর্শ করে পরীক্ষা। সন্দেহজনক জায়গা থেকে বায়োপসি নেওয়া হয়।"],
+ saliva:["লালাগ্রন্থির চিকিৎসা","ফোলা ও মুখ শুকিয়ে যাওয়ার চিকিৎসা।","গ্রন্থি ফোলা, লালার পাথর, মুখ শুকনো, চোয়ালের নিচে চাকা।","ইমেজিংসহ পরীক্ষা। পাথর ও কিছু চাকা সার্জারির মাধ্যমে চিকিৎসা করা যায়।"],
+ rct:["রুট ক্যানাল ট্রিটমেন্ট","সংক্রমিত দাঁত না তুলে রক্ষা করুন।","তীব্র দাঁতব্যথা, দীর্ঘক্ষণ থাকা শিরশিরানি, পুঁজ জমা, গভীর ক্ষয়।","সাধারণত লোকাল অ্যানেস্থেসিয়ায় ১–৩টি ভিজিট, পরে দাঁত রক্ষায় একটি ক্রাউন।"],
+ crown:["ক্রাউন ও ব্রিজ","দুর্বল দাঁত শক্ত করুন, ফাঁকা জায়গা পূরণ করুন।","ফাটা বা বড় ফিলিং থাকা দাঁত, রুট ক্যানালের পরের দাঁত, এক-দুটি দাঁত না থাকা।","দাঁত প্রস্তুত করে স্ক্যান বা মাপ নেওয়া হয়, পরের ভিজিটে ক্রাউন বসানো হয়।"],
+ denture:["ডেনচার (নকল দাঁত)","আরাম ও আত্মবিশ্বাসের জন্য মাপমতো খোলা-লাগানো দাঁত।","অনেকগুলো বা সব দাঁত না থাকা।","মাপ, কামড়ের রেকর্ড, ট্রায়াল ও ফিটিং মিলিয়ে প্রায় ৪–৫টি ছোট ভিজিট।"],
+ fullmouth:["ফুল-মাউথ রিহ্যাবিলিটেশন","একটি পরিকল্পনায় পুরো মুখের পুনর্গঠন।","অনেক ক্ষয়ে যাওয়া, ভাঙা বা হারানো দাঁত, বসে যাওয়া কামড়।","বিস্তারিত রেকর্ড নিয়ে ইমপ্লান্ট, ক্রাউনসহ ধাপে ধাপে চিকিৎসা পরিকল্পনা।"],
+ braces:["ব্রেস","দাঁত সোজা করার ফিক্সড অর্থোডন্টিক চিকিৎসা।","দাঁতের ভিড়, ফাঁক, ক্রসবাইট, উঁচু দাঁত।","প্রথমে রেকর্ড ও পরিকল্পনা, তারপর মাসিক অ্যাডজাস্টমেন্ট। চিকিৎসা সাধারণত ১২–২৪ মাস চলে।"],
+ aligners:["ক্লিয়ার অ্যালাইনার","প্রায় অদৃশ্য, খোলা-লাগানো যায় এমন ট্রে।","প্রাপ্তবয়স্ক ও কিশোরদের হালকা থেকে মাঝারি দাঁতের ভিড় ও ফাঁক।","ডিজিটাল স্ক্যান দিয়ে প্রতিটি ধাপ পরিকল্পনা করা হয়। দিনে প্রায় ২২ ঘণ্টা পরতে হয়।"],
+ pedo:["শিশু দন্তচিকিৎসা","সব বয়সের শিশুদের যত্নশীল চিকিৎসা।","দাঁতের ক্ষয়, প্রাথমিক চেকআপ, ফ্লোরাইড ও সিল্যান্ট, দাঁতে আঘাত।","ছোট ও বন্ধুত্বপূর্ণ ভিজিট। প্রয়োজনে সিডেশনের ব্যবস্থা আছে।"],
+ special:["বিশেষ চাহিদাসম্পন্ন শিশুর দন্তচিকিৎসা","বিশেষ স্বাস্থ্য চাহিদাসম্পন্ন শিশুদের উপযোগী চিকিৎসা।","যেসব শিশুর দাঁতের চিকিৎসায় বাড়তি সময়, সহায়তা বা সিডেশন লাগে।","বুকিংয়ের সময় শিশুর চাহিদার কথা জানালে আমরা ভিজিটের পরিকল্পনা করে রাখব।"]
+};
+const SYMPTOMS=[
+ {k:"Toothache",svc:["rct","ext"],who:"General & endodontic care",note:"Pain that wakes you at night or lingers after hot or cold often means the nerve is involved.",flag:"Swelling of the face or fever with toothache? Call us today.",
+  bn:{k:"দাঁতব্যথা",who:"জেনারেল ও এন্ডোডন্টিক চিকিৎসা",note:"রাতে ঘুম ভাঙানো ব্যথা বা গরম-ঠান্ডার পর অনেকক্ষণ থাকা ব্যথা সাধারণত দাঁতের নার্ভ আক্রান্ত হওয়ার লক্ষণ।",flag:"দাঁতব্যথার সাথে মুখ ফুলে গেলে বা জ্বর থাকলে আজই কল করুন।"}},
+ {k:"Missing teeth",svc:["implant","crown","denture"],who:"Implant & prosthodontic care",note:"We'll compare implants, bridges and dentures for your bone, budget and timeline.",
+  bn:{k:"দাঁত নেই",who:"ইমপ্লান্ট ও প্রস্থোডন্টিক চিকিৎসা",note:"আপনার হাড়, বাজেট ও সময় অনুযায়ী ইমপ্লান্ট, ব্রিজ ও ডেনচারের তুলনা করে দেখানো হবে।"}},
+ {k:"Jaw pain or clicking",svc:["tmj"],who:"Dr. Sarwer Jamal Biplob · TMJ & orofacial pain",note:"Most jaw-joint problems settle with conservative care such as splints, exercises and habit changes.",
+  bn:{k:"চোয়ালে ব্যথা বা শব্দ",who:"ডা. সারোয়ার জামাল বিপ্লব · TMJ ও মুখমণ্ডলের ব্যথা",note:"চোয়ালের জয়েন্টের বেশিরভাগ সমস্যা স্প্লিন্ট, ব্যায়াম ও অভ্যাস পরিবর্তনের মতো রক্ষণশীল চিকিৎসায় সেরে যায়।"}},
+ {k:"Ulcer or white patch",svc:["ulcer","cancer"],who:"Oral medicine",note:"Bring a list of your medicines and any habits such as betel quid or smoking.",flag:"An ulcer or patch that hasn't healed in 2 weeks should be examined.",
+  bn:{k:"ঘা বা সাদা দাগ",who:"ওরাল মেডিসিন",note:"আপনার ওষুধের তালিকা সাথে আনবেন, এবং পান-জর্দা বা ধূমপানের অভ্যাস থাকলে জানাবেন।",flag:"২ সপ্তাহের বেশি সময় ধরে না সারা ঘা বা দাগ অবশ্যই পরীক্ষা করানো উচিত।"}},
+ {k:"Crooked teeth",svc:["braces","aligners","ortho-surg"],who:"Orthodontics",note:"If the jaws themselves are misaligned, braces may be combined with jaw surgery.",
+  bn:{k:"আঁকাবাঁকা দাঁত",who:"অর্থোডন্টিক্স",note:"চোয়ালের অবস্থানেই সমস্যা থাকলে ব্রেসের সাথে চোয়ালের সার্জারি লাগতে পারে।"}},
+ {k:"Wisdom tooth",svc:["ext"],who:"Oral surgery",note:"A scan shows how close the roots are to the nerve before removal.",
+  bn:{k:"আক্কেল দাঁত",who:"ওরাল সার্জারি",note:"দাঁত তোলার আগে স্ক্যানে দেখা হয় শিকড় স্নায়ুর কতটা কাছে।"}},
+ {k:"Child's teeth",svc:["pedo","special"],who:"ODC Kids pediatric team",note:"First visit by age 1, or as soon as the first tooth appears.",child:true,
+  bn:{k:"শিশুর দাঁত",who:"ODC কিডস শিশু দন্তচিকিৎসা টিম",note:"প্রথম ভিজিট ১ বছর বয়সে, অথবা প্রথম দাঁত ওঠার সাথে সাথে।"}},
+ {k:"Injury to mouth or face",svc:["trauma","omfs"],who:"Oral & maxillofacial surgery",note:"Keep a knocked-out tooth in milk or saliva and come in straight away.",flag:"This is urgent. Call 01777 515 333 (Dhaka) or 09604 103666 (Chattogram) now.",
+  bn:{k:"মুখে বা দাঁতে আঘাত",who:"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি",note:"পড়ে যাওয়া দাঁত দুধ বা মুখের লালায় রেখে সঙ্গে সঙ্গে চলে আসুন।",flag:"এটি জরুরি। এখনই কল করুন: 01777 515 333 (ঢাকা) বা 09604 103666 (চট্টগ্রাম)।"}},
+ {k:"Swelling or lump",svc:["saliva","omfs","cancer"],who:"Oral & maxillofacial surgery",note:"Note when it started and whether it changes size with meals.",
+  bn:{k:"ফোলা বা চাকা",who:"ওরাল অ্যান্ড ম্যাক্সিলোফেসিয়াল সার্জারি",note:"কবে থেকে শুরু হয়েছে এবং খাওয়ার সময় আকার বদলায় কিনা খেয়াল রাখুন।"}}
+];
+const FAQ=[
+ ["Do I need a referral to see a specialist?","No. You can book directly with us. If you have X-rays, scans or reports from another dentist, please bring them.","স্পেশালিস্ট দেখাতে কি রেফারেল লাগবে?","না। সরাসরি আমাদের কাছে বুক করতে পারেন। অন্য ডাক্তারের দেওয়া এক্স-রে, স্ক্যান বা রিপোর্ট থাকলে সাথে আনবেন।"],
+ ["What should I bring to my first visit?","Your previous dental or medical reports, a list of medicines you take, and any recent X-rays or scans. For children, bring their health records.","প্রথম ভিজিটে কী আনতে হবে?","আগের দাঁত বা মেডিকেল রিপোর্ট, যেসব ওষুধ খান তার তালিকা, এবং সাম্প্রতিক এক্স-রে বা স্ক্যান। শিশুদের ক্ষেত্রে তাদের স্বাস্থ্য রেকর্ড আনবেন।"],
+ ["Can I get a 3D (CBCT) scan here?","Yes. When implants, wisdom teeth, jaw joints or cysts need a 3D view, we arrange a CBCT scan and go through the images with you.","এখানে কি থ্রিডি (CBCT) স্ক্যান করা যায়?","হ্যাঁ। ইমপ্লান্ট, আক্কেল দাঁত, চোয়ালের জয়েন্ট বা সিস্টের জন্য থ্রিডি ছবি দরকার হলে আমরা CBCT স্ক্যানের ব্যবস্থা করি এবং ছবিগুলো আপনাকে বুঝিয়ে দিই।"],
+ ["Does treatment hurt?","Treatment is done under local anaesthesia, so you should feel pressure but not pain. For anxious children, monitored sedation is available.","চিকিৎসায় কি ব্যথা লাগে?","চিকিৎসা লোকাল অ্যানেস্থেসিয়ায় করা হয়, তাই চাপ টের পেলেও ব্যথা পাওয়ার কথা নয়। ভীত শিশুদের জন্য পর্যবেক্ষণসহ সিডেশনের ব্যবস্থা আছে।"],
+ ["How much will it cost?","Cost depends on the diagnosis. After your examination we explain every option and its cost before starting. Flexible payment options are available for longer treatments.","খরচ কত হবে?","খরচ নির্ভর করে রোগনির্ণয়ের ওপর। পরীক্ষার পর, চিকিৎসা শুরুর আগেই প্রতিটি বিকল্প ও তার খরচ জানিয়ে দেওয়া হয়। দীর্ঘ চিকিৎসার জন্য সহজ কিস্তিতে পরিশোধের সুবিধা আছে।"],
+ ["Which chamber should I visit?","Dhaka (Green Road) is open for consultation Saturday to Thursday, 4–9 pm. Chattogram (Chatteshwari Mor) holds consultations every 2nd and 4th Friday, 9 am–6 pm. Book with the hotline for the chamber you choose.","কোন চেম্বারে যাব?","ঢাকা (গ্রিন রোড) চেম্বারে শনিবার থেকে বৃহস্পতিবার বিকেল ৪টা – রাত ৯টা রোগী দেখা হয়। চট্টগ্রাম (চট্টেশ্বরী মোড়) চেম্বারে প্রতি মাসের ২য় ও ৪র্থ শুক্রবার সকাল ৯টা – সন্ধ্যা ৬টা। যে চেম্বারে যাবেন, সেই চেম্বারের হটলাইনে বুক করুন।"],
+ ["Do you treat dental emergencies?","Yes. For pain, swelling, broken or knocked-out teeth, or a facial injury, call the Dhaka hotline 01777 515 333 (10 am – 11 pm) or the Chattogram hotline 01328 99889 / 09604 103666, and we'll see you as early as possible.","জরুরি দাঁতের সমস্যার চিকিৎসা হয় কি?","হ্যাঁ। ব্যথা, ফোলা, দাঁত ভেঙে বা পড়ে গেলে, অথবা মুখে আঘাত পেলে ঢাকা হটলাইন 01777 515 333 (সকাল ১০টা – রাত ১১টা) বা চট্টগ্রাম হটলাইন 01328 99889 / 09604 103666-এ কল করুন। যত দ্রুত সম্ভব আপনাকে দেখা হবে।"],
+ ["How long does an implant take?","Placing the implant takes about an hour. It then heals for around 2–4 months before the final tooth is fitted. Some cases need bone grafting first.","ইমপ্লান্টে কত সময় লাগে?","ইমপ্লান্ট বসাতে প্রায় এক ঘণ্টা লাগে। এরপর চূড়ান্ত দাঁত বসানোর আগে প্রায় ২–৪ মাস সেরে ওঠার সময় লাগে। কিছু ক্ষেত্রে আগে বোন গ্রাফটিং করতে হয়।"]
+];
+const UI={
+ en:{seen:"Seen by: ",also:"Also relevant: ",bookThis:"Book for this",readAbout:"Read about it",treats:"Treats",expect:"What to expect",bookSvc:"Book an appointment for this",notSure:"Not sure — please advise",
+   openNow:"Open now · until ",opensToday:"Opens today at ",next:"Next: ",tomorrow:"tomorrow",callHours:"Call for hours",upcoming:"Upcoming: ",
+   eName:"Enter the patient's name.",ePhone:"Enter a Bangladeshi mobile number, e.g. 01712-345678.",ePast:"Choose today or a later date.",eFri:"The Dhaka chamber is closed on Fridays. Choose Saturday to Thursday.",
+   earliest:"Earliest available",copied:"Copied",child:" (child)",
+   sum:(c,n,ch,p,r,d,s,no)=>`Appointment request — ODC Dental Center\nChamber: ${c}\nName: ${n}${ch}\nPhone: ${p}\nReason: ${r}\nPreferred: ${d}, ${s}${no?"\nNotes: "+no:""}`,
+   noteD:"Your request isn't booked until you send it and we reply to confirm. You can also call the Dhaka hotline: 01777 515 333 (10 am – 11 pm).",
+   noteC:"Your request isn't booked until you send it and we reply to confirm. You can also call the Chattogram hotline: 01328 99889 or 09604 103666.",
+   archDefault:"Upper arch · FDI tooth numbers · tap a tooth",arch:(id,r,nm)=>`Tooth ${id} · upper ${r?"right":"left"} ${nm}`,
+   teeth:{1:"central incisor",2:"lateral incisor",3:"canine",4:"first premolar",5:"second premolar",6:"first molar",7:"second molar",8:"third molar (wisdom)"},
+   langBtn:"বাংলা",langLabel:"বাংলায় দেখুন"},
+ bn:{seen:"যিনি দেখবেন: ",also:"আরও প্রাসঙ্গিক: ",bookThis:"এর জন্য বুক করুন",readAbout:"বিস্তারিত দেখুন",treats:"যা চিকিৎসা করে",expect:"ভিজিটে যা হবে",bookSvc:"এই সেবার জন্য অ্যাপয়েন্টমেন্ট নিন",notSure:"নিশ্চিত নই — পরামর্শ দিন",
+   openNow:"এখন খোলা · ",opensToday:"আজ খুলবে ",next:"পরবর্তী: ",tomorrow:"আগামীকাল",callHours:"সময় জানতে কল করুন",upcoming:"পরবর্তী সেশন: ",
+   eName:"রোগীর নাম লিখুন।",ePhone:"সঠিক মোবাইল নম্বর লিখুন, যেমন: 01712-345678।",ePast:"আজ বা পরের কোনো তারিখ বেছে নিন।",eFri:"ঢাকা চেম্বার শুক্রবার বন্ধ। শনিবার থেকে বৃহস্পতিবারের মধ্যে একটি দিন বেছে নিন।",
+   earliest:"যত দ্রুত সম্ভব",copied:"কপি হয়েছে",child:" (শিশু)",
+   sum:(c,n,ch,p,r,d,s,no)=>`অ্যাপয়েন্টমেন্টের অনুরোধ — ODC ডেন্টাল সেন্টার\nচেম্বার: ${c}\nনাম: ${n}${ch}\nফোন: ${p}\nসমস্যা: ${r}\nপছন্দের সময়: ${d}, ${s}${no?"\nনোট: "+no:""}`,
+   noteD:"আপনি পাঠানোর পর আমরা উত্তর দিয়ে নিশ্চিত না করা পর্যন্ত অ্যাপয়েন্টমেন্ট বুক হয় না। ঢাকা হটলাইনেও কল করতে পারেন: 01777 515 333 (সকাল ১০টা – রাত ১১টা)।",
+   noteC:"আপনি পাঠানোর পর আমরা উত্তর দিয়ে নিশ্চিত না করা পর্যন্ত অ্যাপয়েন্টমেন্ট বুক হয় না। চট্টগ্রাম হটলাইনেও কল করতে পারেন: 01328 99889 বা 09604 103666।",
+   archDefault:"উপরের পাটি · FDI দাঁতের নম্বর · যেকোনো দাঁতে ট্যাপ করুন",arch:(id,r,nm)=>`দাঁত ${id} · উপরের ${r?"ডান":"বাম"} পাশের ${nm}`,
+   teeth:{1:"সামনের দাঁত (সেন্ট্রাল ইনসিসর)",2:"পাশের সামনের দাঁত (ল্যাটারাল ইনসিসর)",3:"কুকুর দাঁত (ক্যানাইন)",4:"প্রথম প্রিমোলার",5:"দ্বিতীয় প্রিমোলার",6:"প্রথম মোলার",7:"দ্বিতীয় মোলার",8:"আক্কেল দাঁত (তৃতীয় মোলার)"},
+   langBtn:"English",langLabel:"View in English"}
+};
+let lang="en";
+try{const s=localStorage.getItem("odc-lang");if(s==="bn"||s==="en")lang=s}catch(e){}
+if(location.hash==="#bn")lang="bn";if(location.hash==="#en")lang="en";
+const T=()=>UI[lang];
+const bnDigits=s=>String(s).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const latinDigits=s=>s.replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));
+const svcT=(s,f)=>{if(lang!=="bn")return s[f];const b=SERVICES_BN[s.id];return b[{name:0,short:1,treats:2,expect:3}[f]]};
+const catLabel=k=>{const c=CATS.find(c=>c[0]===k);return lang==="bn"?c[2]:c[1]};
+
+/* ---------- mobile nav ---------- */
+const links=$("#links"),mb=$("#menuBtn");
+mb.addEventListener("click",()=>{const o=links.classList.toggle("open");mb.setAttribute("aria-expanded",o)});
+links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");mb.setAttribute("aria-expanded","false")}));
+
+/* ---------- toast & copy ---------- */
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+function copy(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(T().copied+": "+text.split("\n")[0])).catch(()=>toast(text))}else toast(text);
+}
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",()=>copy(b.dataset.copy)));
+
+/* ---------- finder ---------- */
+const symBox=$("#sym"),res=$("#result");let curSym=2;
+function renderSymButtons(){
+  symBox.innerHTML="";
+  SYMPTOMS.forEach((s,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=lang==="bn"?s.bn.k:s.k;b.setAttribute("aria-pressed",i===curSym?"true":"false");
+    b.addEventListener("click",()=>{curSym=i;symBox.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");renderResult()});
+    symBox.append(b);
+  });
+}
+function renderResult(){
+  const s=SYMPTOMS[curSym],L=lang==="bn"?s.bn:s;
+  const svcs=s.svc.map(id=>SERVICES.find(x=>x.id===id));
+  res.innerHTML="";
+  const h=document.createElement("h3");h.textContent=svcT(svcs[0],"name");
+  const m=document.createElement("p");m.className="meta";m.textContent=T().seen+L.who;
+  const p=document.createElement("p");p.style.fontSize=".95rem";p.textContent=L.note;
+  res.append(h,m);
+  if(L.flag){const f=document.createElement("div");f.className="flag";f.textContent=L.flag;res.append(f)}
+  res.append(p);
+  if(svcs.length>1){const ul=document.createElement("ul");svcs.slice(1).forEach(v=>{const li=document.createElement("li");li.textContent=T().also+svcT(v,"name");ul.append(li)});res.append(ul)}
+  const row=document.createElement("div");row.className="cta-row";
+  const b=document.createElement("button");b.className="btn btn-primary";b.textContent=T().bookThis;b.addEventListener("click",()=>prefill(svcs[0].id,s.child));
+  const l=document.createElement("button");l.className="btn btn-ghost";l.textContent=T().readAbout;l.addEventListener("click",()=>openService(svcs[0].id));
+  row.append(b,l);res.append(row);
+}
+
+/* ---------- services ---------- */
+let cat="all",q="";
+const tabs=$("#tabs"),grid=$("#svcGrid");
+function renderTabs(){
+  tabs.innerHTML="";
+  CATS.forEach(([k])=>{const b=document.createElement("button");b.setAttribute("role","tab");b.textContent=catLabel(k);b.dataset.k=k;b.setAttribute("aria-selected",k===cat);
+    b.addEventListener("click",()=>{cat=k;tabs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x.dataset.k===k));renderSvc()});tabs.append(b)});
+}
+function renderSvc(){
+  grid.innerHTML="";const qq=q.trim().toLowerCase();let n=0;
+  SERVICES.forEach(s=>{
+    if(cat!=="all"&&s.cat!==cat)return;
+    const hay=(s.name+" "+s.short+" "+s.treats+" "+SERVICES_BN[s.id].join(" ")).toLowerCase();
+    if(qq&&!hay.includes(qq))return;
+    n++;
+    const d=document.createElement("details");d.className="svc";d.id="svc-"+s.id;
+    d.innerHTML=`<summary><span class="cat"></span><span class="row"><h3></h3><span class="plus" aria-hidden="true">+</span></span><span class="short"></span></summary>
+    <div class="body"><dl><div><dt class="l1"></dt><dd class="tr"></dd></div><div><dt class="l2"></dt><dd class="ex"></dd></div></dl><button class="linkbtn" type="button"></button></div>`;
+    d.querySelector(".cat").textContent=catLabel(s.cat);d.querySelector("h3").textContent=svcT(s,"name");d.querySelector(".short").textContent=svcT(s,"short");
+    d.querySelector(".l1").textContent=T().treats;d.querySelector(".l2").textContent=T().expect;
+    d.querySelector(".tr").textContent=svcT(s,"treats");d.querySelector(".ex").textContent=svcT(s,"expect");
+    const lb=d.querySelector(".linkbtn");lb.textContent=T().bookSvc;lb.addEventListener("click",()=>prefill(s.id,s.cat==="kids"));
+    grid.append(d);
+  });
+  $("#svcEmpty").hidden=n>0;
+}
+$("#svcSearch").addEventListener("input",e=>{q=e.target.value;if(q){cat="all";tabs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x.dataset.k==="all"))}renderSvc()});
+function openService(id){
+  cat="all";q="";$("#svcSearch").value="";tabs.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x.dataset.k==="all"));renderSvc();
+  const d=$("#svc-"+id);d.open=true;d.scrollIntoView({block:"center"});d.querySelector("summary").focus({preventScroll:true});
+}
+
+/* ---------- clinic hours (Asia/Dhaka, UTC+6) ---------- */
+const DH=6*3600e3;
+const dhNow=()=>new Date(Date.now()+DH);
+const isCtgDay=d=>d.getUTCDay()===5&&((d.getUTCDate()>=8&&d.getUTCDate()<=14)||(d.getUTCDate()>=22&&d.getUTCDate()<=28));
+const isDhakaDay=d=>d.getUTCDay()!==5;
+const CLINICS={
+  dhaka:{rule:isDhakaDay,open:16,close:21,name:"Dhaka · Green Road Chamber",nameBn:"ঢাকা · গ্রিন রোড চেম্বার",slots:["4–6 pm","6–9 pm"],slotsBn:["বিকেল ৪টা–৬টা","সন্ধ্যা ৬টা–রাত ৯টা"],wa:"8801777515333"},
+  ctg:{rule:isCtgDay,open:9,close:18,name:"Chattogram · Chatteshwari Mor Chamber",nameBn:"চট্টগ্রাম · চট্টেশ্বরী মোড় চেম্বার",slots:["Morning (9 am–1 pm)","Afternoon (1–6 pm)"],slotsBn:["সকাল (৯টা–১টা)","দুপুর-বিকেল (১টা–৬টা)"],wa:"8801777515333"}
+};
+function fmtHour(h){
+  if(lang!=="bn")return h===12?"12 pm":h>12?(h-12)+" pm":h+" am";
+  const part=h<12?"সকাল":h<15?"দুপুর":h<17?"বিকেল":h<19?"সন্ধ্যা":"রাত";
+  return part+" "+bnDigits(h>12?h-12:h)+"টা";
+}
+const fmtDay=d=>d.toLocaleDateString(lang==="bn"?"bn-BD":"en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"});
+const isoDay=d=>d.toISOString().slice(0,10);
+function sessionDays(c,n){
+  const now=dhNow(),hr=now.getUTCHours()+now.getUTCMinutes()/60,out=[];
+  for(let i=0;i<120&&out.length<n;i++){
+    const d=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+i));
+    if(!c.rule(d))continue; if(i===0&&hr>=c.close)continue; out.push({d,i});
+  }
+  return out;
+}
+function status(c){
+  const now=dhNow(),hr=now.getUTCHours()+now.getUTCMinutes()/60,U=T();
+  const s=sessionDays(c,1)[0]; if(!s)return{open:false,text:U.callHours};
+  if(s.i===0){
+    if(hr>=c.open)return{open:true,text:lang==="bn"?U.openNow+fmtHour(c.close)+" পর্যন্ত":U.openNow+fmtHour(c.close)};
+    return{open:false,text:U.opensToday+fmtHour(c.open)+(lang==="bn"?" থেকে":"")};
+  }
+  return{open:false,text:U.next+(s.i===1?U.tomorrow:fmtDay(s.d))+", "+fmtHour(c.open)};
+}
+function paintStatus(){
+  [["dhaka","#st-dhaka"],["ctg","#st-ctg"]].forEach(([k,id])=>{const st=status(CLINICS[k]),el=$(id);el.textContent=st.text;el.classList.toggle("open",st.open)});
+  $("#ctgNext").textContent=T().upcoming+sessionDays(CLINICS.ctg,3).map(x=>fmtDay(x.d)).join(" · ");
+}
+
+/* ---------- booking ---------- */
+const sel=$("#fReason");
+function renderReasons(){
+  const v=sel.value;sel.innerHTML="";
+  [["",T().notSure],...SERVICES.map(s=>[s.id,svcT(s,"name")])].forEach(([val,l])=>{const o=document.createElement("option");o.value=val;o.textContent=l;sel.append(o)});
+  sel.value=v||"";
+}
+const dt=$("#fDate");dt.min=isoDay(dhNow());
+let clinic="dhaka";
+function radios(box,name,items,checkedIdx){
+  box.innerHTML="";
+  items.forEach(([v,l],i)=>{const lab=document.createElement("label");const inp=document.createElement("input");inp.type="radio";inp.name=name;inp.id=name+"-"+i;inp.value=v;if(i===checkedIdx)inp.checked=true;const sp=document.createElement("span");sp.textContent=l;lab.append(inp,sp);box.append(lab)});
+}
+function setClinic(k,keep){
+  const prevSlot=keep?[...document.querySelectorAll("input[name=slot]")].findIndex(r=>r.checked):0;
+  const prevDate=keep?[...document.querySelectorAll("input[name=ctgDate]")].findIndex(r=>r.checked):0;
+  clinic=k;const c=CLINICS[k];
+  $("#cDhaka").checked=k==="dhaka";$("#cCtg").checked=k==="ctg";
+  $("#dateWrap").hidden=k!=="dhaka";$("#ctgDatesWrap").hidden=k!=="ctg";
+  const sl=lang==="bn"?c.slotsBn:c.slots;
+  radios($("#slotBox"),"slot",sl.map(s=>[s,s]),Math.max(0,prevSlot));
+  if(k==="ctg")radios($("#ctgDates"),"ctgDate",sessionDays(c,4).map(x=>[isoDay(x.d),fmtDay(x.d)]),Math.max(0,prevDate));
+  if(!keep){$("#confirm").hidden=true;$("#eDate").textContent=""}
+}
+document.querySelectorAll("input[name=clinic]").forEach(r=>r.addEventListener("change",()=>setClinic(r.value)));
+function prefill(id,child,k){if(id!==undefined)sel.value=id||"";if(child!==undefined)$("#fChild").checked=!!child;if(k)setClinic(k);$("#confirm").hidden=true;$("#book").scrollIntoView();setTimeout(()=>$("#fName").focus({preventScroll:true}),400)}
+document.querySelectorAll("[data-book='child']").forEach(b=>b.addEventListener("click",()=>prefill("pedo",true)));
+document.querySelectorAll("[data-clinic]").forEach(b=>b.addEventListener("click",()=>prefill(undefined,undefined,b.dataset.clinic)));
+let summaryText="";
+$("#bookForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=CLINICS[clinic],U=T();
+  const name=$("#fName").value.trim(),phone=latinDigits($("#fPhone").value).replace(/[\s-]/g,"");
+  let ok=true;
+  $("#eName").textContent=name.length<2?U.eName:"";if(name.length<2)ok=false;
+  const pOk=/^(\+?880)?0?1[3-9]\d{8}$/.test(phone);
+  $("#ePhone").textContent=pOk?"":U.ePhone;if(!pOk)ok=false;
+  let date="";
+  if(clinic==="dhaka"){
+    date=dt.value;let msg="";
+    if(date&&date<dt.min)msg=U.ePast;
+    else if(date&&new Date(date+"T00:00Z").getUTCDay()===5)msg=U.eFri;
+    $("#eDate").textContent=msg;if(msg)ok=false;
+  }else{const r=document.querySelector("input[name=ctgDate]:checked");date=r?r.value:""}
+  if(!ok)return;
+  const reason=sel.options[sel.selectedIndex].text;
+  const slot=document.querySelector("input[name=slot]:checked").value;
+  const dStr=date?fmtDay(new Date(date+"T00:00Z")):U.earliest;
+  const notes=$("#fNotes").value.trim();
+  summaryText=U.sum(lang==="bn"?c.nameBn:c.name,name,$("#fChild").checked?U.child:"",phone,reason,dStr,slot,notes);
+  $("#sum").textContent=summaryText;
+  $("#waSend").href="https://wa.me/"+c.wa+"?text="+encodeURIComponent(summaryText);
+  $("#confirmNote").textContent=clinic==="ctg"?U.noteC:U.noteD;
+  $("#confirm").hidden=false;$("#confirm").scrollIntoView({block:"nearest"});
+});
+$("#copySum").addEventListener("click",()=>copy(summaryText));
+$("#editReq").addEventListener("click",()=>{$("#confirm").hidden=true;$("#fName").focus()});
+
+/* ---------- clinic tour ---------- */
+const INSIDE=[
+  {src:"img/tour-reception.jpg",cap:"Reception and ODC Imaging front desk, Green Road, Dhaka.",bn:"রিসেপশন ও ODC ইমেজিং ফ্রন্ট ডেস্ক, গ্রিন রোড, ঢাকা।"},
+  {src:"img/tour-waiting.jpg",cap:"Waiting lounge.",bn:"ওয়েটিং লাউঞ্জ।"},
+  {src:"img/tour-consultation.jpg",cap:"Consultation room, where your diagnosis, options and costs are explained.",bn:"কনসালটেশন রুম, যেখানে রোগনির্ণয়, চিকিৎসার বিকল্প ও খরচ বুঝিয়ে বলা হয়।"},
+  {src:"img/implant-suite.jpg",cap:"Implant surgery suite: Osstem surgical unit, intraoral scanning and a sterile workflow.",bn:"ইমপ্লান্ট সার্জারি স্যুট: Osstem সার্জিক্যাল ইউনিট, ইন্ট্রাওরাল স্ক্যানিং ও জীবাণুমুক্ত কর্মপ্রবাহ।"},
+  {src:"img/tour-treatment-bays.jpg",cap:"Treatment bays.",bn:"ট্রিটমেন্ট বে।"},
+  {src:"img/tour-treatment-room.jpg",cap:"Treatment room.",bn:"ট্রিটমেন্ট রুম।"},
+  {src:"img/cbct-machine.jpg",cap:"ODC Imaging: in-house CBCT and dental X-ray.",bn:"ODC ইমেজিং: নিজস্ব CBCT ও ডেন্টাল এক্স-রে।"},
+  {src:"img/cbct-planning.jpg",cap:"Every surgery planned on a 3D CBCT scan.",bn:"প্রতিটি সার্জারির পরিকল্পনা থ্রিডি CBCT স্ক্যানে।"},
+  {src:"img/privacy-rooms.jpg",cap:"Calm spaces and private, frosted-glass rooms.",bn:"শান্ত পরিবেশ ও ফ্রস্টেড কাচের আলাদা রুম।"}
+];
+const POSTERS=[
+  ["p01","Precision in every millimeter","প্রতিটি মিলিমিটারে নির্ভুলতা"],
+  ["p02","Maxillofacial surgery: precision and painless","ম্যাক্সিলোফেসিয়াল সার্জারি: নির্ভুল ও ব্যথাহীন"],
+  ["p03","Maxillofacial surgery: what we treat","ম্যাক্সিলোফেসিয়াল সার্জারি: আমরা যা চিকিৎসা করি"],
+  ["p04","Impacted tooth surgery, planned on 3D CBCT","থ্রিডি CBCT-তে পরিকল্পিত আক্কেল দাঁতের সার্জারি"],
+  ["p05","Four hands. One goal.","চার হাত, এক লক্ষ্য।"],
+  ["p06","ODC Imaging: see more, plan better","ODC ইমেজিং: আরও দেখুন, ভালো পরিকল্পনা করুন"],
+  ["p07","Clinic tour: take a look inside","ক্লিনিক ট্যুর: ভেতরটা দেখুন"],
+  ["p08","A room built for implants","ইমপ্লান্টের জন্য তৈরি একটি রুম"],
+  ["p09","Designed to make you smile","আপনার হাসির জন্য সাজানো"],
+  ["p10","Pioneer in digital dentistry","ডিজিটাল ডেন্টিস্ট্রির পথিকৃৎ"],
+  ["p11","Steady hands. Focused mind. A heart that serves.","স্থির হাত, মনোযোগী মন, সেবার হৃদয়।"],
+  ["p12","Where health meets happiness","যেখানে স্বাস্থ্য মেলে আনন্দের সাথে"],
+  ["p13","Implants: guided, immediate and navigated","ইমপ্লান্ট: গাইডেড, ইমিডিয়েট ও নেভিগেটেড"],
+  ["p14","TMJ and orofacial pain clinic","TMJ ও মুখমণ্ডলের ব্যথা ক্লিনিক"]
+];
+const TOUR={
+  inside:INSIDE,
+  surgery:[
+    {src:"img/surgery-lead.jpg",cap:"Four-handed surgery: Dr. Sarwer Jamal Biplob leads.",bn:"চার হাতের সার্জারি: নেতৃত্বে ডা. সারোয়ার জামাল বিপ্লব।"},
+    {src:"img/surgery-assist.jpg",cap:"The assistant works in one steady rhythm with the surgeon.",bn:"সহকারী সার্জনের সাথে একই ছন্দে কাজ করেন।"},
+    {src:"img/cbct-planning.jpg",cap:"Every surgery planned on a 3D CBCT scan.",bn:"প্রতিটি সার্জারির পরিকল্পনা থ্রিডি CBCT স্ক্যানে।"},
+    {src:"img/happy-patient.jpg",cap:"A happy patient after surgery with Dr. Sarwer Jamal Biplob.",bn:"ডা. সারোয়ার জামাল বিপ্লবের সাথে সার্জারির পর একজন খুশি রোগী।"},
+    {src:"img/surgery-team.jpg",cap:"Sterile, team-based oral surgery at ODC.",bn:"ODC-তে জীবাণুমুক্ত, দলগত ওরাল সার্জারি।"}
+  ],
+  posters:POSTERS.map(([f,c,b])=>({src:`img/posters/${f}.jpg`,cap:c,bn:b})),
+  dhaka:[{src:"img/dhaka-building.jpg",cap:"Dhaka chamber · RH Home Center, Green Road. ODC is in Room 117 & 118 on the 1st floor.",bn:"ঢাকা চেম্বার · আরএইচ হোম সেন্টার, গ্রিন রোড। ODC রয়েছে ১ম তলার রুম ১১৭ ও ১১৮-এ।"}].concat(INSIDE),
+  ctg:[{src:"img/ctg-building.jpg",cap:"Chattogram chamber · Rupayan Alif Meem Tower, Chatteshwari Mor. Look for the ODC sign on the glass front.",bn:"চট্টগ্রাম চেম্বার · রূপায়ন আলিফ মীম টাওয়ার, চট্টেশ্বরী মোড়। কাচের সামনের দিকে ODC সাইনবোর্ড দেখে চিনে নিন।"}]
+};
+(function(){const row=$("#posterRow");if(!row)return;POSTERS.forEach(([f,c],i)=>{const b=document.createElement("button");b.className="gi";b.type="button";b.dataset.tour="posters";b.dataset.idx=i;const im=document.createElement("img");im.src=`img/posters/${f}.jpg`;im.alt=c;im.loading="lazy";b.append(im);row.append(b)})})();
+let tk="dhaka",ti=0,lastFocus=null;
+function showTour(){const it=TOUR[tk][ti],n=TOUR[tk].length,cap=lang==="bn"?it.bn:it.cap;$("#lbImg").src=it.src;$("#lbImg").alt=cap;$("#lbCap").textContent=cap;$("#lbN").textContent=n>1?`${ti+1} / ${n}`:"";$("#lbP").hidden=$("#lbN2").hidden=n<2}
+function openTour(k,i){tk=k;ti=+i||0;lastFocus=document.activeElement;showTour();$("#lb").hidden=false;$("#lbX").focus()}
+function closeTour(){$("#lb").hidden=true;lastFocus&&lastFocus.focus()}
+function step(d){const n=TOUR[tk].length;ti=(ti+d+n)%n;showTour()}
+document.querySelectorAll("[data-tour]").forEach(b=>b.addEventListener("click",()=>openTour(b.dataset.tour,b.dataset.idx)));
+$("#lbX").addEventListener("click",closeTour);$("#lbP").addEventListener("click",()=>step(-1));$("#lbN2").addEventListener("click",()=>step(1));
+$("#lb").addEventListener("click",e=>{if(e.target.id==="lb")closeTour()});
+document.addEventListener("keydown",e=>{if($("#lb").hidden)return;if(e.key==="Escape")closeTour();if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+
+/* ---------- faq ---------- */
+const fl=$("#faqList");
+function renderFaq(){
+  const open=[...fl.querySelectorAll("details")].map(d=>d.open);
+  fl.innerHTML="";
+  FAQ.forEach((f,i)=>{const d=document.createElement("details");d.open=open.length?open[i]:i===0;const s=document.createElement("summary");s.textContent=lang==="bn"?f[2]:f[0];const p=document.createElement("p");p.textContent=lang==="bn"?f[3]:f[1];d.append(s,p);fl.append(d)});
+}
+
+/* ---------- language ---------- */
+function applyLang(l,save){
+  lang=l;document.documentElement.lang=l==="bn"?"bn":"en";
+  STATIC.forEach(x=>{const v=l==="bn"?x.bn:x.en;if(x.attr)x.el.setAttribute(x.attr,v);else x.n.nodeValue=v});
+  const lb=$("#langBtn");lb.textContent=T().langBtn;lb.setAttribute("aria-label",T().langLabel);
+  renderSymButtons();renderResult();renderTabs();renderSvc();renderReasons();setClinic(clinic,true);renderFaq();paintStatus();
+  if(!$("#lb").hidden)showTour();
+  if(save){try{localStorage.setItem("odc-lang",l)}catch(e){}}
+}
+$("#langBtn").addEventListener("click",()=>applyLang(lang==="bn"?"en":"bn",true));
+applyLang(lang,false);
+setInterval(paintStatus,60000);
+
+/* ---------- portrait contour ---------- */
+(function(){
+  const c=$("#contour");if(!c)return;const ctx=c.getContext("2d");
+  function draw(){const r=c.getBoundingClientRect();const dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#fff";ctx.lineWidth=1;
+    for(let k=0;k<14;k++){ctx.beginPath();for(let x=0;x<=r.width;x+=6){const y=r.height*.18+k*18+Math.sin(x/38+k*.5)*10+Math.sin(x/90)*14;x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}}
+  draw();addEventListener("resize",draw);
+})();
+})();
+</script>
+
+</body></html>
