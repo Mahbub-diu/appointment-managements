@@ -112,6 +112,58 @@ sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable   # MyS
 
 Open `https://appointment.myodcclinic.com/login`.
 
+## 2b. VPS with CyberPanel / OpenLiteSpeed instead of Nginx
+
+If ports 80/443 are already served by CyberPanel (OpenLiteSpeed), skip the Nginx and certbot
+steps above and put the app behind LiteSpeed instead. Everything else in section 2 (database,
+`odc` user, binary, env file, migrate, create-user, systemd) stays the same, with these differences:
+
+1. **Pick a free port.** 8080 is often taken on these servers. Check with `sudo ss -ltnp | grep 8095`
+   (no output means free) and set in `/etc/odc-appointment/env`:
+   ```
+   BIND_ADDR=127.0.0.1:8095
+   TRUST_PROXY=true
+   ```
+   Start it: `sudo systemctl enable --now odc-appointment`, then
+   `curl -s "http://127.0.0.1:8095/api/v1/booked?centre=greenroad&from=2026-01-01&to=2026-01-02"`
+   should answer `{"status":"error","code":"unauthorized",...}`. That error is expected because the request has no website address.
+2. **Database:** CyberPanel already runs MariaDB. Create `odc_appointments` and `odc_app` with the
+   `sudo mysql -e ...` command from section 2 (or in CyberPanel → Databases).
+3. **Website:** CyberPanel → Websites → Create Website `appointment.myodcclinic.com` (skip if it exists),
+   then Websites → List Websites → Manage → **vHost Conf**, and add at the end:
+   ```
+   extprocessor odcapp {
+     type                    proxy
+     address                 127.0.0.1:8095
+     maxConns                100
+     pcKeepAliveTimeout      60
+     initTimeout             60
+     retryTimeout            0
+     respBuffer              0
+   }
+   ```
+   Then **Rewrite Rules** for the same site:
+   ```
+   REWRITERULE ^(.*)$ HTTP://odcapp/$1 [P,L,E=PROXY-HOST:appointment.myodcclinic.com]
+   ```
+   Save, then **SSL → Issue SSL** for the domain, and restart LiteSpeed:
+   `sudo systemctl restart lsws`.
+4. **Old PHP app:** once the proxy works, every request goes to the new app. Before that, export the old
+   database (for the import below), then move the old PHP files out of the site's `public_html`
+   (they contain the old database password).
+5. **Check from your PC:**
+   ```bash
+   curl -si -X OPTIONS https://appointment.myodcclinic.com/api/v1/appointments \
+     -H "Origin: https://sarwerbiplob.com" -H "Access-Control-Request-Method: POST" \
+     -H "Access-Control-Request-Headers: content-type" | grep -i "^HTTP\|access-control"
+   ```
+   Expect `204` and `access-control-allow-origin: https://sarwerbiplob.com`, after that address is
+   added under **Admin → Websites & API**. `405`, `404` or `X-Powered-By: PHP` means LiteSpeed
+   is still serving the old PHP site.
+
+If the old system's database is on this same server, `import-legacy --from` can read it directly
+(`mysql://user:pass@127.0.0.1/<old database name>`); there is no need to export and reload it.
+
 ## 3. Connect the sarowar site (cPanel)
 
 1. Upload `sarowar/index.html` to the site. Delete the old `api-proxy.php` from the server if it is there.

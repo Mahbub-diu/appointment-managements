@@ -207,6 +207,17 @@ pub fn request_ip(headers: &HeaderMap, peer: Option<SocketAddr>, trust_proxy: bo
         if let Some(ip) = headers.get("x-real-ip").and_then(|v| v.to_str().ok()) {
             return ip.trim().chars().take(45).collect();
         }
+        // LiteSpeed/CyberPanel appends the client to X-Forwarded-For; only the last entry was
+        // added by our own proxy, earlier ones come from the client and can be faked.
+        if let Some(ip) = headers
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|v| v.rsplit(',').next())
+            .map(str::trim)
+            .filter(|ip| !ip.is_empty())
+        {
+            return ip.chars().take(45).collect();
+        }
     }
     peer.map(|p| p.ip().to_string()).unwrap_or_default()
 }
@@ -271,6 +282,18 @@ impl RateLimiter {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn client_ip_behind_proxy() {
+        let peer: Option<SocketAddr> = "127.0.0.1:5000".parse().ok();
+        let mut h = HeaderMap::new();
+        assert_eq!(request_ip(&h, peer, true), "127.0.0.1");
+        h.insert("x-forwarded-for", "6.6.6.6, 103.4.5.6".parse().unwrap());
+        assert_eq!(request_ip(&h, peer, true), "103.4.5.6");
+        assert_eq!(request_ip(&h, peer, false), "127.0.0.1");
+        h.insert("x-real-ip", "103.9.9.9".parse().unwrap());
+        assert_eq!(request_ip(&h, peer, true), "103.9.9.9");
+    }
 
     #[test]
     fn mobile() {
