@@ -106,14 +106,14 @@
   {% else %}
   <div class="table-wrap">
   <table class="data">
-    <thead><tr><th>Patient</th><th>Appointment</th><th class="hide-sm">Centre</th><th class="hide-sm">Booked</th><th class="right">Actions</th></tr></thead>
+    <thead><tr><th>Patient</th><th>Appointment</th><th class="hide-sm">Centre</th><th class="hide-sm hide-md">Booked</th><th class="right">Actions</th></tr></thead>
     <tbody>
     {% for r in pending_rows %}
       <tr>
         <td><a class="person" href="/admin/appointments/{{ r.id }}"><span class="avatar">{{ r.initials }}</span><span><b>{{ r.patient_name }}</b><small class="mono">{{ r.mobile }}</small></span></a></td>
         <td><b class="nowrap">{{ r.date_short }}</b><small class="block">{{ r.time }}</small></td>
         <td class="hide-sm">{{ r.centre }}</td>
-        <td class="muted nowrap hide-sm">{{ r.created }}</td>
+        <td class="muted nowrap hide-sm hide-md">{{ r.created }}</td>
         <td class="right nowrap">
           <a class="btn sm" href="tel:{{ r.mobile }}"><svg class="i"><use href="#i-phone"/></svg>Call</a>
           <a class="btn sm ghost" href="/admin/appointments/{{ r.id }}">Open</a>

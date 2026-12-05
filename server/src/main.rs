@@ -15,8 +15,8 @@ use std::time::Duration;
 
 use anyhow::Context;
 use axum::extract::DefaultBodyLimit;
-use axum::http::{header, HeaderName, HeaderValue};
-use axum::response::{IntoResponse, Redirect};
+use axum::http::{header, HeaderMap, HeaderName, HeaderValue, StatusCode};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::Router;
 use sqlx::mysql::MySqlPoolOptions;
@@ -120,18 +120,29 @@ fn header_layer(name: HeaderName, value: &'static str) -> SetResponseHeaderLayer
     SetResponseHeaderLayer::if_not_present(name, HeaderValue::from_static(value))
 }
 
-async fn css() -> impl IntoResponse {
-    (
-        [(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=3600")],
-        include_str!("../static/admin.css"),
-    )
+const CSS: &str = include_str!("../static/admin.css");
+const JS: &str = include_str!("../static/admin.js");
+
+/// Serves an embedded asset with an ETag. `no-cache` makes the browser revalidate every time
+/// (a cheap 304 when unchanged), so a new release is never mixed with a stale stylesheet.
+fn asset(headers: &HeaderMap, body: &'static str, content_type: &'static str) -> Response {
+    let etag = format!("\"{}\"", &util::sha256_hex(body)[..16]);
+    let matches = headers.get(header::IF_NONE_MATCH).and_then(|v| v.to_str().ok()).is_some_and(|v| v == etag);
+    let status = if matches { StatusCode::NOT_MODIFIED } else { StatusCode::OK };
+    let mut resp = (status, if matches { "" } else { body }).into_response();
+    let h = resp.headers_mut();
+    h.insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
+    h.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-cache"));
+    h.insert(header::ETAG, HeaderValue::from_str(&etag).expect("hex etag"));
+    resp
 }
 
-async fn js() -> impl IntoResponse {
-    (
-        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, "public, max-age=3600")],
-        include_str!("../static/admin.js"),
-    )
+async fn css(headers: HeaderMap) -> Response {
+    asset(&headers, CSS, "text/css; charset=utf-8")
+}
+
+async fn js(headers: HeaderMap) -> Response {
+    asset(&headers, JS, "text/javascript; charset=utf-8")
 }
 
 async fn shutdown_signal() {

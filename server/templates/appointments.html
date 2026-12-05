@@ -48,7 +48,7 @@
   {% else %}
   <div class="table-wrap">
   <table class="data">
-    <thead><tr><th>Patient</th><th>Date &amp; time</th><th class="hide-sm">Centre</th><th>Status</th><th class="hide-sm">Reference</th><th class="right"><span class="sr-only">Actions</span></th></tr></thead>
+    <thead><tr><th>Patient</th><th>Date &amp; time</th><th class="hide-sm">Centre</th><th>Status</th><th class="hide-sm hide-md">Reference</th><th class="right"><span class="sr-only">Actions</span></th></tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
@@ -56,7 +56,7 @@
         <td><b class="nowrap">{{ r.date_short }}</b><small class="block">{{ r.time }}</small></td>
         <td class="hide-sm">{{ r.centre }}</td>
         <td><span class="badge s-{{ r.status }}">{{ r.status_label }}</span></td>
-        <td class="mono muted hide-sm">{{ r.ref_code }}</td>
+        <td class="mono muted hide-sm hide-md">{{ r.ref_code }}</td>
         <td class="right nowrap">
           <a class="icon-btn" href="tel:{{ r.mobile }}" title="Call {{ r.mobile }}" aria-label="Call {{ r.patient_name }}"><svg class="i"><use href="#i-phone"/></svg></a>
           <a class="icon-btn" href="/admin/appointments/{{ r.id }}" title="Open" aria-label="Open {{ r.patient_name }}"><svg class="i"><use href="#i-chevron-right"/></svg></a>

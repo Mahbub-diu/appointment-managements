@@ -71,7 +71,7 @@
       <tr>
         <td class="nowrap"><b>{{ c.date }}</b></td>
         <td>{{ c.centre }}</td>
-        <td>{{ c.reason }}</td>
+        <td class="wrap">{{ c.reason }}</td>
         <td class="right">
           <form method="post" action="/admin/settings/closed/{{ c.id }}/delete" data-confirm="Remove this closed date?">
             <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
