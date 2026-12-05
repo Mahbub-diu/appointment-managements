@@ -16,8 +16,6 @@ target/
 node_modules/
 dist/
 
-# API key config for the sarowar proxy (lives outside public_html on the server)
-odc-api-config.php
 
 # Local copy of the old PHP appointment files (contains a plain-text password)
 _old_php_backup/

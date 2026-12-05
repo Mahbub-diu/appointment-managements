@@ -1,21 +1,21 @@
 {% extends "base.html" %}
-{% block title %}API keys{% endblock %}
+{% block title %}Websites & API{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <p class="eyebrow">Administration</p>
-    <h1>API keys</h1>
-    <p class="lede">The website's <span class="mono">api-proxy.php</span> uses a key to send bookings. Each key books for one doctor.</p>
+    <h1>Websites &amp; API</h1>
+    <p class="lede">Each connection books for one doctor. Add a website address (like <span class="mono">https://sarwerbiplob.com</span>) and its booking form can talk to this server directly. The key is only for server-to-server use.</p>
   </div>
 </div>
 
 {% if !new_key.is_empty() %}
 <section class="newkey" role="alert">
-  <div class="newkey-head"><svg class="i"><use href="#i-key"/></svg><b>Copy your new key now</b></div>
-  <p>Only a fingerprint is stored, so this key cannot be shown again. Put it in <span class="mono">odc-api-config.php</span> on the website.</p>
+  <div class="newkey-head"><svg class="i"><use href="#i-key"/></svg><b>Connection created</b></div>
+  <p>Websites listed for this connection can book right away, nothing else to set up. The key below is only needed if another <em>server</em> will call the API. It is shown once.</p>
   <div class="copy-row">
     <input class="mono" id="newkey" value="{{ new_key }}" readonly data-select-on-focus aria-label="New API key">
-    <button type="button" class="btn primary" data-copy="newkey">Copy</button>
+    <button type="button" class="btn" data-copy="newkey">Copy</button>
   </div>
 </section>
 {% endif %}
@@ -23,30 +23,38 @@
 <section class="panel flush">
   {% if keys.is_empty() %}
     <div class="empty-state">
-      <span class="empty-icon"><svg class="i"><use href="#i-key"/></svg></span>
-      <p><b>No API keys yet</b></p>
-      <p class="muted">Create one below and add it to the website.</p>
+      <span class="empty-icon"><svg class="i"><use href="#i-globe"/></svg></span>
+      <p><b>No connections yet</b></p>
+      <p class="muted">Create one below and enter the website address.</p>
     </div>
   {% else %}
   <div class="table-wrap">
   <table class="data">
-    <thead><tr><th>Name</th><th>Key</th><th>Doctor</th><th>Last used</th><th>Created</th><th class="right">Status</th></tr></thead>
+    <thead><tr><th>Name</th><th>Websites allowed to book</th><th>Doctor</th><th class="hide-lg">Key</th><th class="hide-md">Last used</th><th class="right">Status</th></tr></thead>
     <tbody>
     {% for k in keys %}
       <tr{% if !k.is_active %} class="off"{% endif %}>
-        <td><b>{{ k.name }}</b></td>
-        <td class="mono">{{ k.prefix }}…</td>
+        <td><b>{{ k.name }}</b><small class="block muted">Created {{ k.created }}</small></td>
+        <td>
+          {% if k.is_active %}
+          <form method="post" action="/admin/api-keys/{{ k.id }}/origins" class="inline-pw">
+            <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
+            <input name="origins" value="{{ k.origins }}" class="mono origins" placeholder="https://example.com" aria-label="Websites for {{ k.name }}">
+            <button type="submit" class="btn sm">Save</button>
+          </form>
+          {% else %}<span class="mono muted">{{ k.origins }}</span>{% endif %}
+        </td>
         <td>{{ k.doctor }}</td>
-        <td class="muted nowrap">{{ k.last_used }}</td>
-        <td class="muted nowrap">{{ k.created }}</td>
+        <td class="mono muted hide-lg">{{ k.prefix }}…</td>
+        <td class="muted nowrap hide-md">{{ k.last_used }}</td>
         <td class="right">
           {% if k.is_active %}
-          <form method="post" action="/admin/api-keys/{{ k.id }}/revoke" data-confirm="Revoke this key? The website using it will stop taking bookings.">
+          <form method="post" action="/admin/api-keys/{{ k.id }}/revoke" data-confirm="Turn off this connection? Websites using it will stop taking bookings.">
             <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
             <span class="state on">Active</span>
-            <button type="submit" class="link danger">Revoke</button>
+            <button type="submit" class="link danger">Turn off</button>
           </form>
-          {% else %}<span class="state">Revoked</span>{% endif %}
+          {% else %}<span class="state">Off</span>{% endif %}
         </td>
       </tr>
     {% endfor %}
@@ -56,15 +64,18 @@
   {% endif %}
 </section>
 
-<section class="panel narrow-form">
-  <div class="panel-head"><h2>Create a key</h2></div>
+<section class="panel">
+  <div class="panel-head"><h2>New connection</h2></div>
   <form method="post" action="/admin/api-keys" class="form">
     <input type="hidden" name="_csrf" value="{{ nav.csrf }}">
     <div class="form-grid">
       <label>Name <input name="name" placeholder="sarwerbiplob.com" required></label>
       <label>Doctor <select name="doctor_id">{% for o in doctors %}<option value="{{ o.value }}">{{ o.label }}</option>{% endfor %}</select></label>
+      <label class="span-all">Websites allowed to book <span class="opt">comma separated, include www if used</span>
+        <input name="origins" class="mono" placeholder="https://sarwerbiplob.com, https://www.sarwerbiplob.com">
+      </label>
     </div>
-    <div class="form-actions"><button type="submit" class="btn primary"><svg class="i"><use href="#i-key"/></svg>Create key</button></div>
+    <div class="form-actions"><button type="submit" class="btn primary"><svg class="i"><use href="#i-plus"/></svg>Create connection</button></div>
   </form>
 </section>
 {% endblock %}

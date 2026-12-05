@@ -45,6 +45,7 @@ pub fn router() -> Router<AppState> {
         .route("/users/{id}/password", post(users::reset_password))
         .route("/api-keys", get(users::api_keys).post(users::create_api_key))
         .route("/api-keys/{id}/revoke", post(users::revoke_api_key))
+        .route("/api-keys/{id}/origins", post(users::update_origins))
         .route("/account", get(users::account).post(users::change_password))
 }
 

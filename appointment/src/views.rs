@@ -299,6 +299,8 @@ pub struct KeyRow {
     pub name: String,
     pub prefix: String,
     pub doctor: String,
+    /// Websites allowed to book from the browser, ", " separated.
+    pub origins: String,
     pub is_active: bool,
     pub last_used: String,
     pub created: String,

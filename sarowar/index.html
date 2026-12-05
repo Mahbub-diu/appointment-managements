@@ -861,8 +861,9 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
   var MONTHS = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
   var NUM_DAYS = 7;
 
-  // Live availability from the ODC appointment server (through api-proxy.php on this site).
-  var API = 'api-proxy.php';
+  // Live availability and booking, straight from the ODC appointment server.
+  // The server only accepts these browser requests from this website's own address.
+  var API = window.ODC_API || 'https://appointment.myodcclinic.com/api/v1';
   var BOOKED = {}, CLOSED = {}, loadSeq = 0;
   function pad(n) { return String(n).padStart(2, '0'); }
   function to24(t) { var m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(t); if (!m) return t; var h = +m[1] % 12; if (/PM/i.test(m[3])) h += 12; return pad(h) + ':' + m[2]; }
@@ -876,9 +877,9 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
   function loadBooked() {
     if (!window.fetch || !DAYLIST.length) return;
     var seq = ++loadSeq;
-    var url = API + '?action=booked&centre=' + encodeURIComponent(CENTERS[st.center].id) +
+    var url = API + '/booked?centre=' + encodeURIComponent(CENTERS[st.center].id) +
       '&from=' + iso(DAYLIST[0]) + '&to=' + iso(DAYLIST[DAYLIST.length - 1]);
-    fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+    fetch(url, { credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (j) {
       if (seq !== loadSeq || !j || j.status !== 'success') return;
       BOOKED = j.booked || {}; CLOSED = {};
       (j.closed || []).forEach(function (d) { CLOSED[d] = 1; });
@@ -1000,19 +1001,20 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
     }
     var old = f.querySelector('.wafb'); if (old) old.parentNode.removeChild(old);
 
-    var body = new URLSearchParams();
-    body.append('name', name.value.trim());
-    body.append('mobile', mob.value.replace(/\D/g, ''));
-    body.append('email', email);
-    body.append('dob', dob.value);
-    body.append('gender', st.gender === 0 ? 'male' : 'female');
-    body.append('centre', CENTERS[st.center].id);
-    body.append('date', iso(d));
-    body.append('time', to24(TIMES[st.slot]));
+    var body = JSON.stringify({
+      name: name.value.trim(),
+      mobile: mob.value.replace(/\D/g, ''),
+      email: email,
+      dob: dob.value,
+      gender: st.gender === 0 ? 'male' : 'female',
+      centre: CENTERS[st.center].id,
+      date: iso(d),
+      time: to24(TIMES[st.slot])
+    });
 
     btn.disabled = true;
     msg.textContent = 'বুকিং পাঠানো হচ্ছে…';
-    fetch(API + '?action=book', { method: 'POST', body: body, credentials: 'same-origin' })
+    fetch(API + '/appointments', { method: 'POST', body: body, headers: { 'Content-Type': 'application/json' }, credentials: 'omit' })
       .then(function (r) { return r.json().catch(function () { return null; }); })
       .then(function (j) {
         btn.disabled = false;
@@ -1025,7 +1027,7 @@ header{background:#fff;border-bottom:1px solid var(--g200)}
         }
         msg.textContent = (j && j.message) || 'বুকিং পাঠানো যায়নি। আবার চেষ্টা করুন অথবা হটলাইনে কল করুন।';
         if (j && j.code === 'slot_taken') { st.slot = -1; loadBooked(); }
-        if (!j || !j.code || j.code === 'server_error' || j.code === 'unavailable') waFallback();
+        if (!j || !j.code || j.code === 'server_error' || j.code === 'unauthorized' || j.code === 'rate_limited') waFallback();
       })
       .catch(function () {
         btn.disabled = false;

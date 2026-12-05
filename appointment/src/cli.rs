@@ -17,8 +17,9 @@ USAGE:
   odc-appointment migrate                      Apply database migrations and exit
   odc-appointment create-user --email E --name N [--role admin|staff|doctor] [--doctor-id ID]
                                                Create a login (asks for the password)
-  odc-appointment create-api-key --name N [--doctor-id ID]
-                                               Create an API key for the sarowar site (printed once)
+  odc-appointment create-api-key --name N [--doctor-id ID] [--origin https://site.com,https://www.site.com]
+                                               Create an API client; --origin lets that website book
+                                               directly from the browser (the key is printed once)
 
 Configuration is read from environment variables or a .env file (see .env.example).";
 
@@ -73,7 +74,12 @@ pub async fn create_api_key(pool: &MySqlPool, args: &[String]) -> Result<()> {
             .await?
             .context("no doctor exists yet")?,
     };
-    let (key, _) = crate::admin::insert_api_key(pool, name.trim(), doctor_id).await?;
-    println!("API key (shown only once, store it in the sarowar proxy config):\n{key}");
+    let origins = crate::api::parse_origins(&arg(args, "--origin").unwrap_or_default())
+        .map_err(|bad| anyhow::anyhow!("invalid --origin entry: {bad} (use https://example.com)"))?;
+    let (key, _) = crate::admin::insert_api_key(pool, name.trim(), doctor_id, &origins).await?;
+    if !origins.is_empty() {
+        println!("Websites allowed to book directly: {origins}");
+    }
+    println!("API key for server-to-server use (shown only once):\n{key}");
     Ok(())
 }

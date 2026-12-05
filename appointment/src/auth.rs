@@ -61,6 +61,7 @@ fn flash_text(key: &str) -> &'static str {
         "email_taken" => "A user with that email already exists.",
         "code_taken" => "That code or slug is already used.",
         "read" => "All notifications marked as read.",
+        "bad_origin" => "Website address must look like https://example.com (no path), separated by commas.",
         _ => "",
     }
 }

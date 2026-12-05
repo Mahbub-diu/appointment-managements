@@ -524,3 +524,5 @@ details.add .form { border: 1px dashed #cbd5e1; border-radius: var(--r); padding
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+.inline-pw input.origins { width: 220px; }
+@media (max-width: 1500px) { .hide-lg { display: none; } }

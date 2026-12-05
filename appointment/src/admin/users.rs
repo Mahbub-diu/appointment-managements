@@ -5,6 +5,7 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use chrono::NaiveDateTime;
 use serde::Deserialize;
 
+use crate::api::parse_origins;
 use crate::auth::{CsrfForm, CurrentUser, Flash, FlashQuery};
 use crate::error::{render, AppResult};
 use crate::models::{self, audit, ROLES};
@@ -128,8 +129,8 @@ pub async fn reset_password(State(st): State<AppState>, user: CurrentUser, Path(
 // ---------- API keys ----------
 
 async fn keys_page(st: &AppState, user: &CurrentUser, flash: &FlashQuery, new_key: String) -> AppResult<Html<String>> {
-    let rows: Vec<(i64, String, String, String, bool, Option<NaiveDateTime>, NaiveDateTime)> = sqlx::query_as(
-        "SELECT k.id, k.name, k.key_prefix, d.name, k.is_active, k.last_used_at, k.created_at \
+    let rows: Vec<(i64, String, String, String, bool, Option<NaiveDateTime>, NaiveDateTime, String)> = sqlx::query_as(
+        "SELECT k.id, k.name, k.key_prefix, d.name, k.is_active, k.last_used_at, k.created_at, k.allowed_origins \
          FROM api_clients k JOIN doctors d ON d.id = k.doctor_id ORDER BY k.is_active DESC, k.id DESC",
     )
     .fetch_all(&st.pool)
@@ -139,11 +140,12 @@ async fn keys_page(st: &AppState, user: &CurrentUser, flash: &FlashQuery, new_ke
         nav: user.nav("api", flash),
         keys: rows
             .into_iter()
-            .map(|(id, name, prefix, doctor, is_active, last, created)| KeyRow {
+            .map(|(id, name, prefix, doctor, is_active, last, created, origins)| KeyRow {
                 id,
                 name,
                 prefix,
                 doctor,
+                origins: origins.replace(',', ", "),
                 is_active,
                 last_used: last.map(fmt_utc).unwrap_or_else(|| "Never".into()),
                 created: fmt_utc(created),
@@ -166,9 +168,11 @@ pub struct KeyForm {
     csrf: String,
     name: String,
     doctor_id: String,
+    origins: String,
 }
 
-/// Generates a key, stores only its hash, and shows the key once on this response.
+/// Creates an API client. A key is always generated (shown once, only its hash is stored);
+/// websites listed in `origins` can also book directly from the browser without the key.
 pub async fn create_api_key(State(st): State<AppState>, user: CurrentUser, Form(f): Form<KeyForm>) -> AppResult<Response> {
     user.check_csrf(&f.csrf)?;
     user.require_admin()?;
@@ -176,25 +180,48 @@ pub async fn create_api_key(State(st): State<AppState>, user: CurrentUser, Form(
     let Ok(doctor_id) = f.doctor_id.parse::<i64>() else {
         return Ok(to("/admin/api-keys", "invalid", false).into_response());
     };
+    let Ok(origins) = parse_origins(&f.origins) else {
+        return Ok(to("/admin/api-keys", "bad_origin", false).into_response());
+    };
     if name.is_empty() {
         return Ok(to("/admin/api-keys", "invalid", false).into_response());
     }
-    let (key, id) = insert_api_key(&st.pool, &name, doctor_id).await?;
-    audit(&st.pool, Some(user.id), &user.ip, "api_key_created", "api_client", Some(id), &name).await;
+    let (key, id) = insert_api_key(&st.pool, &name, doctor_id, &origins).await?;
+    audit(&st.pool, Some(user.id), &user.ip, "api_key_created", "api_client", Some(id), &format!("{name} {origins}")).await;
     Ok(keys_page(&st, &user, &FlashQuery::default(), key).await?.into_response())
 }
 
-pub async fn insert_api_key(pool: &sqlx::MySqlPool, name: &str, doctor_id: i64) -> anyhow::Result<(String, i64)> {
+pub async fn insert_api_key(pool: &sqlx::MySqlPool, name: &str, doctor_id: i64, origins: &str) -> anyhow::Result<(String, i64)> {
     let key = format!("odc_{}", random_token(24));
     let prefix: String = key.chars().take(12).collect();
-    let r = sqlx::query("INSERT INTO api_clients (name, key_prefix, key_hash, doctor_id) VALUES (?, ?, ?, ?)")
+    let r = sqlx::query("INSERT INTO api_clients (name, key_prefix, key_hash, doctor_id, allowed_origins) VALUES (?, ?, ?, ?, ?)")
         .bind(name)
         .bind(&prefix)
         .bind(sha256_hex(&key))
         .bind(doctor_id)
+        .bind(origins)
         .execute(pool)
         .await?;
     Ok((key, r.last_insert_id() as i64))
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct OriginsForm {
+    #[serde(rename = "_csrf")]
+    csrf: String,
+    origins: String,
+}
+
+pub async fn update_origins(State(st): State<AppState>, user: CurrentUser, Path(id): Path<i64>, Form(f): Form<OriginsForm>) -> AppResult<Redirect> {
+    user.check_csrf(&f.csrf)?;
+    user.require_admin()?;
+    let Ok(origins) = parse_origins(&f.origins) else {
+        return Ok(to("/admin/api-keys", "bad_origin", false));
+    };
+    sqlx::query("UPDATE api_clients SET allowed_origins = ? WHERE id = ?").bind(&origins).bind(id).execute(&st.pool).await?;
+    audit(&st.pool, Some(user.id), &user.ip, "api_origins_changed", "api_client", Some(id), &origins).await;
+    Ok(to("/admin/api-keys", "saved", true))
 }
 
 pub async fn revoke_api_key(State(st): State<AppState>, user: CurrentUser, Path(id): Path<i64>, Form(f): Form<CsrfForm>) -> AppResult<Redirect> {

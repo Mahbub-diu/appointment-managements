@@ -1,15 +1,15 @@
 # ODC appointment system: setup and deploy
 
 ```
-patient ─► sarwerbiplob.com (cPanel)                    VPS (Ubuntu)
-           index.html booking form ─► api-proxy.php ──► Nginx :443 ─► odc-appointment :8080 ─► MySQL
-                                       (holds API key)   appointment.myodcclinic.com
-staff   ─────────────────────────────────────────────►  /login, /admin
+patient's browser on sarwerbiplob.com (cPanel)          VPS (Ubuntu)
+  index.html booking form ──── HTTPS + CORS ─────► Nginx :443 ─► odc-appointment :8080 ─► MySQL
+                                                   appointment.myodcclinic.com/api/v1
+staff ───────────────────────────────────────────► appointment.myodcclinic.com/login, /admin
 ```
 
 - `appointment/`: the appointment system (Rust source). **Never copy it to the VPS.** Only the compiled binary goes there.
 - `deploy/`: systemd unit and Nginx config.
-- `sarowar/`: the public site. Only the booking `<script>` and `api-proxy.php` changed.
+- `sarowar/`: the public site. Only the booking `<script>` in `index.html` changed; no PHP is needed.
 
 ## 1. Get the binary
 
@@ -46,7 +46,7 @@ scp odc-appointment user@VPS:/tmp/
 sudo install -o root -g odc -m 0750 /tmp/odc-appointment /opt/odc-appointment/odc-appointment && rm /tmp/odc-appointment
 ```
 
-Create the first admin and the API key for the site:
+Create the first admin and allow the website to book:
 
 ```bash
 cd /tmp
@@ -54,8 +54,11 @@ sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-a
 sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-appointment \
      create-user --email you@example.com --name "Your Name" --role admin      # asks for a password
 sudo -u odc env ODC_ENV_FILE=/etc/odc-appointment/env /opt/odc-appointment/odc-appointment \
-     create-api-key --name "sarwerbiplob.com" --doctor-id 1                   # prints the key ONCE
+     create-api-key --name "sarwerbiplob.com" --doctor-id 1 \
+     --origin "https://sarwerbiplob.com,https://www.sarwerbiplob.com"
 ```
+
+(This can also be done later in **Admin → Websites & API**.)
 
 Service and web server:
 
@@ -80,19 +83,16 @@ Open `https://appointment.myodcclinic.com/login`.
 
 ## 3. Connect the sarowar site (cPanel)
 
-1. Upload `sarowar/index.html` and `sarowar/api-proxy.php` to the site.
-2. In cPanel File Manager create **`odc-api-config.php` one folder above `public_html`**
-   (for example `/home/sarwerbi/odc-api-config.php`), so it can never be downloaded:
-
-   ```php
-   <?php
-   return [
-       'api_base' => 'https://appointment.myodcclinic.com/api/v1',
-       'api_key'  => 'odc_…the key printed by create-api-key…',
-   ];
-   ```
+1. Upload `sarowar/index.html` to the site. Delete the old `api-proxy.php` from the server if it is there.
+2. Make sure the site's exact address (with and without `www`, whichever it uses) is listed
+   under **Admin → Websites & API**. The server only answers booking requests from those addresses.
 3. Open the site, pick a date: already-booked times show as grey. Make a test booking and
-   check it appears in **Admin → Appointments**.
+   check it appears in **Admin → Appointments** and the bell lights up.
+
+The booking form calls `https://appointment.myodcclinic.com/api/v1` (set at the top of the
+booking script as `API`). There is no secret on the website: the server identifies the site by
+its address, checks every booking (schedule, one booking per slot, limits per phone number) and
+rate-limits by the patient's IP.
 
 If the appointment server is down, the form tells the patient and offers a WhatsApp link,
 so the request is not lost.
@@ -124,9 +124,10 @@ Copy the backups off the VPS regularly (they contain patient data).
 ## Security notes
 
 - Only the stripped binary is on the server; source code, templates and SQL are compiled into it.
-- API key and DB password live only in `/etc/odc-appointment/env` (mode 640) and in
-  `odc-api-config.php` outside `public_html`. The database stores only SHA-256 hashes of API keys
-  and session tokens, and Argon2id hashes of passwords.
+- The DB password lives only in `/etc/odc-appointment/env` (mode 640). The database stores only
+  SHA-256 hashes of API keys and session tokens, and Argon2id hashes of passwords.
+- The booking API accepts browser requests only from the listed website addresses (CORS), and
+  server-to-server requests only with an API key.
 - Admin panel: CSRF tokens on every form, login lock after 5 failed tries per email in 15 minutes,
   HttpOnly + Secure + SameSite cookies, strict Content-Security-Policy, no caching of pages.
 - Roles: **admin** (everything), **staff** (all appointments, no settings), **doctor** (own appointments only).

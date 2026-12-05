@@ -94,7 +94,7 @@ async fn serve(cfg: Config, pool: MySqlPool) -> anyhow::Result<()> {
         .route("/logout", post(auth::logout))
         .route("/favicon.svg", get(favicon))
         .route("/favicon.ico", get(favicon))
-        .nest("/api/v1", api::router())
+        .nest("/api/v1", api::router(state.clone()))
         .nest("/admin", admin::router())
         .layer(DefaultBodyLimit::max(64 * 1024))
         .layer(header_layer(header::X_CONTENT_TYPE_OPTIONS, "nosniff"))
