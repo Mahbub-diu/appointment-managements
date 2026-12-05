@@ -21,6 +21,6 @@ dist/
 _old_php_backup/
 
 # Database dumps (real patient data) — never commit
-*.sql
+
 !appointment/migrations/*.sql
 *.sql.gz
